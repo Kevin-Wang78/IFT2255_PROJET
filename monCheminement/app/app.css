@@ -131,18 +131,125 @@ nav {
   background-color: #A9A9A9;
 }
 
-.grille-complet {
+#detail-blocks {
+  padding: 16px;
+}
 
+.grille-complet {
   display: grid;
   max-width: 1000px;
   margin: 0 auto;
-  /* 3 colonnes de largeur égale (ou ajustable : ex. 1.2fr 1fr 0.9fr) */
   grid-template-columns: repeat(3, 1fr);
-  /* 1 ligne pour l'en-tête + 4 sous-lignes pour gérer les hauteurs asymétriques */
-  grid-template-rows: auto repeat(4, minmax(95px, auto));
-  
-  /* Bordure extérieure façon wireframe / tableau structuré */
-  border: 2px solid #1f2937;
+  grid-template-rows: auto 1fr 1.35fr;
+  grid-template-areas:
+    "header header header"
+    "obligatoires blocA autres"
+    "obligatoires blocB stage";
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  font-family: sans-serif;
+}
+
+.grille-header {
+  grid-area: header;
+  text-align: center;
+  padding: 12px 16px;
+  border-bottom: 2px solid #111827;
+}
+
+.grille-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.grille-header p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.carte-bloc {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px 14px;
+  border-right: 2px solid #111827;
+  border-bottom: 2px solid #111827;
+}
+
+/* Retire les doubles bordures sur les bords extérieurs */
+.grille-complet > :nth-child(3n + 1):not(.grille-header) {
+  /* géré via les classes ci-dessous pour plus de clarté */
+}
+
+.carte-obligatoires {
+  grid-area: obligatoires;
+  border-bottom: none;
+}
+
+.carte-bloc-a {
+  grid-area: blocA;
+}
+
+.carte-bloc-b {
+  grid-area: blocB;
+  border-bottom: none;
+}
+
+.carte-autres {
+  grid-area: autres;
+  border-right: none;
+}
+
+.carte-stage {
+  grid-area: stage;
+  border-right: none;
+  border-bottom: none;
+}
+
+.carte-bloc h3 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.carte-bloc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.45;
+  font-size: 0.95rem;
+}
+
+.carte-bloc p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+  .grille-complet {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "header"
+      "obligatoires"
+      "blocA"
+      "blocB"
+      "autres"
+      "stage";
+  }
+
+  .carte-bloc {
+    border-right: none;
+    border-bottom: 2px solid #111827;
+  }
+
+  .carte-bloc:last-child {
+    border-bottom: none;
+  }
 }
 
 
