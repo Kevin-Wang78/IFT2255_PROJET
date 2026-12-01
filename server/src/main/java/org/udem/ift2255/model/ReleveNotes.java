@@ -1,11 +1,119 @@
 package org.udem.ift2255.model;
 
-public class ReleveNotes {
-    private String codeCours;
-    private float note;
+import java.util.HashMap;
+import java.util.Set;
 
-    public ReleveNotes(String codeCours, float note) {
-        this.codeCours = codeCours;
-        this.note = note;
+/**
+ * Classe  qui represente le releve de notes de l'utilisateur
+ */
+public class ReleveNotes {
+    /** l'identifiant de l'etudiant */
+    private String id;
+    /** programme de l'etudiant  */
+    private String programme;
+    /** liste des cours reussis associes a la note obtenue
+     * on assume que les listes sont bien definies et respectives
+     * Cles : cours
+     * Valeurs : note obtenues des cours
+     */
+    private HashMap<Cours, Float> coursReussis;
+    /** total des credits reussis par l'etudiant */
+    private int credits;
+    /** moyenne cumulative de l'etudiant */
+    private float gpa;
+
+    /**
+     * Constructeur d'un releve de notes
+     * @param id identifiant
+     * @param programme programme
+     * @param coursSuivis liste des cours suivis
+     * @param noteObtenues liste des notes obtenues respectives
+     * @param credits nombre de credits total
+     * @param gpa gpa
+     */
+    public ReleveNotes(String id, String programme, Cours[] coursSuivis, Float[] noteObtenues, int credits, float gpa){
+        this.id = id;
+        this.programme = programme;
+        this.coursReussis = buildMap(coursSuivis, noteObtenues);
+        this.credits = credits;
+        this.gpa = gpa;
     }
+
+    /**
+     * Construction du hashmap des cours reussis
+     * @param coursSuivis liste des cours suivis
+     * @param noteObtenues liste des notes obtenues respectives
+     * @return hashmap des cours reussis
+     */
+    private HashMap<Cours, Float> buildMap(Cours[] coursSuivis, Float[] noteObtenues){
+        if (coursSuivis.length != noteObtenues.length) {
+            System.err.println("Erreur dans la construction de releve de notes : mauvais format de cles et valeurs");
+            return null;
+        }
+
+        HashMap<Cours, Float> tempMap = new HashMap<Cours, Float>();
+
+        //construction du hashmap en empechant les duplications
+        for (int i=0 ; i<coursSuivis.length ; i++){
+            if (!coursReussis.containsKey(coursSuivis[i])){
+                tempMap.put(coursSuivis[i], noteObtenues[i]);
+            }
+        }
+
+        return tempMap;
+    }
+
+    /**
+     * Permet de savoir si un cours a ete reussi dans le releve de notes
+     * @param cours cours a verifier
+     * @return true si le cours est dans le releve de notes, faux sinon
+     */
+    public boolean contains(Cours cours){
+        return this.coursReussis.containsKey(cours);
+    }
+
+    /**
+     * Permet de retourner la note obtenue d'un cours
+     * @param cours cours a verifier
+     * @return la note obtenue du cours
+     */
+    public float getNote(Cours cours){
+        if (this.coursReussis.isEmpty() || !contains(cours)){
+            System.err.println("Le cours n'est pas dans le releve de notes");
+        }
+        return coursReussis.get(cours);
+    }
+
+    /**
+     * Retourne un set des cours reussis
+     * @return set des cours reussis
+     */
+    public Set<Cours> getCours(){
+        return coursReussis.keySet();
+    }
+
+    /**
+     * Retourne le nombre de credits accumules dans le releve de notes
+     * @return le nombre de credits accumules dans le releve de notes
+     */
+    public int getCreditsTotal(){
+        int creditsTotal = 0;
+
+        for (Float values : coursReussis.values()){
+            creditsTotal += values;
+        }
+        
+        return creditsTotal;
+    }
+
+    /**
+     * Permet d'afficher le contenu du releve de notes
+     */
+    public void afficher(){
+        System.out.println("Id : " + this.id + ", Programme : " + this.programme + 
+                            ", Crédits cumulés : " + this.credits + ", GPA : " + this.gpa);
+        coursReussis.forEach ( (k, v) -> { System.out.print("[" + k + ", " + v + "]");} );
+    }
+
+
 }
