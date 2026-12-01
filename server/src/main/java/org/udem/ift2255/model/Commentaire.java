@@ -9,7 +9,9 @@ public class Commentaire {
         this.id = id;
         this.cours = cours;
         this.difficulte = difficulte;
+    }
 
+    static void evaluerCours() {
         
     }
 

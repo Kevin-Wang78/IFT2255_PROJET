@@ -42,7 +42,7 @@ span {
 }
 
 main {
-  margin-top: 30px;
+  /*margin-top: 30px;*/
   text-align: center;
 }
 
@@ -58,3 +58,310 @@ select {
 option {
   @apply text-center
 }
+
+.test-border {
+    @apply border-amber-500 border-1
+}
+
+.forme-groupe {
+  display: block;
+  text-align: center;
+}
+
+.forme-telechargement:hover {
+  cursor: pointer;
+  font-weight: bold;
+
+}
+
+#add-transcript {
+  text-align: center;
+}
+
+#bouton-ajouterCours {
+  cursor: pointer;
+  font-weight: bold;
+  color: green;
+}
+
+#bouton-dashboard {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.navigateur-dashboard ul {
+  list-style-type: none;
+  padding-top: 20px;
+}
+
+.navigateur-dashboard a {
+  text-decoration: none;
+  padding-right: 10px;
+}
+
+.navigateur-dashboard li {
+  display: inline;
+}
+
+li {
+  margin-right: 20px;
+}
+
+nav {
+  background-color: gray;
+  display: flex;
+}
+
+
+#sessions-bouton, #planifier-bouton, #visualiser-bouton, #restaurer-bouton, #exporter-bouton, #configurer-bouton, #fr-en-bouton {
+  background-color: #00BFFF;
+  border-radius: 5px;
+  border: 2px solid black;
+}
+
+#sessions-bouton {
+  margin-left: 20px;
+}
+
+#important-dates {
+  margin-left: 20px;
+}
+
+.current-semester-wrapper {
+  padding: 16px 16px 0;
+}
+
+.current-semester {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+.current-semester h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.current-semester-details p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+#detail-blocks {
+  padding: 16px;
+}
+
+.grille-complet {
+  display: grid;
+  max-width: 1000px;
+  margin: 0 auto;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto 1fr 1.35fr;
+  grid-template-areas:
+    "header header header"
+    "obligatoires blocA autres"
+    "obligatoires blocB stage";
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  font-family: sans-serif;
+}
+
+.grille-header {
+  grid-area: header;
+  text-align: center;
+  padding: 12px 16px;
+  border-bottom: 2px solid #111827;
+}
+
+.grille-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.grille-header p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.carte-bloc {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px 14px;
+  border-right: 2px solid #111827;
+  border-bottom: 2px solid #111827;
+}
+
+/* Retire les doubles bordures sur les bords extérieurs */
+.grille-complet > :nth-child(3n + 1):not(.grille-header) {
+  /* géré via les classes ci-dessous pour plus de clarté */
+}
+
+.carte-obligatoires {
+  grid-area: obligatoires;
+  border-bottom: none;
+}
+
+.carte-bloc-a {
+  grid-area: blocA;
+}
+
+.carte-bloc-b {
+  grid-area: blocB;
+  border-bottom: none;
+}
+
+.carte-autres {
+  grid-area: autres;
+  border-right: none;
+}
+
+.carte-stage {
+  grid-area: stage;
+  border-right: none;
+  border-bottom: none;
+}
+
+.carte-bloc h3 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.carte-bloc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.45;
+  font-size: 0.95rem;
+}
+
+.carte-bloc p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+  .grille-complet {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "header"
+      "obligatoires"
+      "blocA"
+      "blocB"
+      "autres"
+      "stage";
+  }
+
+  .carte-bloc {
+    border-right: none;
+    border-bottom: 2px solid #111827;
+  }
+
+  .carte-bloc:last-child {
+    border-bottom: none;
+  }
+}
+
+.summary-progression-wrapper {
+  padding: 16px 16px 0;
+}
+
+.summary-progression {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+.summary-progression h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.summary-progression-details p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.calendar-wrapper {
+  padding: 16px;
+}
+
+.calendar-card {
+  max-width: 1000px;
+  min-height: 160px; /* équivalent approximatif de h-40 */
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  text-align: center;
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.calendar-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.calendar-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.news-wrapper {
+  padding: 16px;
+}
+
+.news-card {
+  height: 100%;
+  min-height: 160px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  text-align: center;
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.news-card h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+
+
+
+

@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import ReleveNotes from "./ReleveNotes";
+import { useNavigate } from "react-router";
 
 export function Welcome() {
   const apiUrl = import.meta.env.VITE_BASE_URL;
   const [selection, setSelection] = useState("");
   const [programs, setPrograms] = useState([]);
+  const navigate = useNavigate();
 
     useEffect(()=> {
       const fetchProgrames = async () => {
@@ -41,43 +44,16 @@ export function Welcome() {
               ))}
             </select>
           </div>
-          
-
-{/* 
-          
-          <button onClick={() => setSelection(selection === "programme" ? "" : "programme")}>
-            Choisir votre programme
-          </button> */}
-
-          {selection === "programme" && (
-            <div className="donnees">
-              <p>Informatique</p>
-              <p>Mathématiques et informatique</p>
-              <p>Mathématiques</p>
-            </div>
-          )}
 
           <button onClick={() => setSelection(selection === "anneeAdmission" ? "" : "anneeAdmission")}>
             Année d'admission
           </button>
 
-          {selection === "anneeAdmission" && (
-            <div className="donnees">
-              <p>2024</p>
-              <p>2025</p>
-              <p>2026</p>
-            </div>
-          )}
-
-          <button onClick={() => setSelection(selection === "releveNotes" ? "" : "releveNotes")}>
+          {/* navigate permet de changer de page  */} 
+          <button onClick={() => navigate("/profile/addTranscript")}>
             Entrez votre relevé de notes
           </button>
 
-          {selection === "releveNotes" && (
-            <div className="donnees">
-              <p>Entrer vos notes manuellement.</p>
-            </div>
-          )}
 
           <span> OU </span>
 
@@ -86,11 +62,14 @@ export function Welcome() {
           </button>
 
           {selection === "televersement" && (
-            <div className="donnees">
-              <p>Sélectionner un fichier à téléverser.</p>
-            </div>
+            <>
+            <div class="forme-groupe">
+              <label htmlFor="document">Téléversez votre releve de notes</label>
+              <input className="forme-telechargement" type="file" id="document" accept=".json"/>
+            </div>  
+            </>
           )}
-
+  
         </nav>
       </header>
     </>
