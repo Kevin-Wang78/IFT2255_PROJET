@@ -4,7 +4,7 @@ export default [
     index("./routes/home.jsx"),
     route("profile", "./components/profile/profile.jsx", [
         // index("./components/profile/addTranscript.jsx"),
-        // route("addTranscript", "./components/profile/addTranscript.jsx"),
+        route("addTranscript", "./components/profile/addTranscript.jsx"),
     ]),
     route("dashboard", "./components/dashboard/dashboard.jsx", [
         route("", "./components/dashboard/dashboardSummary.jsx", [
