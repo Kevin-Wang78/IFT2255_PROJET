@@ -23,4 +23,14 @@ public class Stage {
                     this.remuneration = remuneration;
                 }
 
+                public boolean verifierStage() {
+                    if (id.length() == 0 || titre.length() == 0 || entreprise.length() == 0 || DateDebut == null 
+                    || DateFin == null || lieu.length() == 0 || remuneration < 0) {
+                        return false;
+                    }
+                    
+                    else {
+                        return true;
+                    }
+                }
 }
