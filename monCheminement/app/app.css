@@ -127,8 +127,31 @@ nav {
   margin-left: 20px;
 }
 
-#current-semester {
-  background-color: #A9A9A9;
+.current-semester-wrapper {
+  padding: 16px 16px 0;
+}
+
+.current-semester {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+.current-semester h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.current-semester-details p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
 }
 
 #detail-blocks {
@@ -250,6 +273,92 @@ nav {
   .carte-bloc:last-child {
     border-bottom: none;
   }
+}
+
+.summary-progression-wrapper {
+  padding: 16px 16px 0;
+}
+
+.summary-progression {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+.summary-progression h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.summary-progression-details p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.calendar-wrapper {
+  padding: 16px;
+}
+
+.calendar-card {
+  max-width: 1000px;
+  min-height: 160px; /* équivalent approximatif de h-40 */
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  text-align: center;
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.calendar-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.calendar-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.news-wrapper {
+  padding: 16px;
+}
+
+.news-card {
+  height: 100%;
+  min-height: 160px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #a6a6a6;
+  border: 2px solid #111827;
+  color: #111827;
+  text-align: center;
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.news-card h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
 }
 
 
