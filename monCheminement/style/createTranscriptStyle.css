@@ -49,6 +49,15 @@ form section input {
     
 }
 
+.gridInfosCoursEtPoubelle {
+    /* background-color:blue; */
+    display:grid;
+    grid-template-columns: 80% 20%;
+    grid-template-rows:auto;
+    margin-top:0px;
+    padding-top: 10px;
+}
+
 .gridInfosCours {
     display: grid;
     grid-template-columns : auto auto;
@@ -58,6 +67,24 @@ form section input {
     padding : 0px;
     margin-top : 0px;
 }
+
+.supprimer {
+    width : 50%;
+    height : 30%;
+
+    align-self:center;
+    justify-self: right;
+}
+
+.supprimer:hover {
+    width : 60%;
+    height : 50%;
+
+    align-self:center;
+    justify-self: right;
+}
+
+
 
 
 
