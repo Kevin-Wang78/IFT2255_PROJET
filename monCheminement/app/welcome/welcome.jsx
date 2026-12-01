@@ -31,47 +31,73 @@ export function Welcome() {
 
   return (
     <>
-      <header>
-        <h1>Mon cheminement</h1>
-        <h2>Première utilisation ?</h2>
+      <div id="container">
+        <div id="wrapper">
+          <header className="welcomeHeader">
+            <h1 className="">Bienvenue à Mon cheminement !</h1>
+            <h2 className="">Planificateur pour vos études </h2>
+          </header>
 
-        <nav className="introduction flex flex-col justify-content">
-          <div>
-            <select>
-              <option className="text-center">Choisir votre programme</option>
-              {programs && programs.map(program => (
-                <option key={program.id} value={program.id}>{ program.id + " - " + program.description}</option>
-              ))}
-            </select>
-          </div>
+          <nav></nav>
+          
+          <main className="introduction">
+            <div className="profilePickGrid">
 
-          <button onClick={() => setSelection(selection === "anneeAdmission" ? "" : "anneeAdmission")}>
-            Année d'admission
-          </button>
+              <section className="leftSection">
+                <h2>J'ai déjà un profile</h2>
+                
+                <button type="file" onClick={() => setSelection(selection === "televersement" ? "" : "televersement")}>
+                  <p>Téléverser votre relevé de notes</p>
+                </button>
 
-          {/* navigate permet de changer de page  */} 
-          <button onClick={() => navigate("/profile/addTranscript")}>
-            Entrez votre relevé de notes
-          </button>
+                {selection === "televersement" && (
+                  <div class="forme-groupe">
+                    <label htmlFor="document">Téléversez votre releve de notes</label>
+                    <input className="forme-telechargement" type="file" id="document" accept=".json"/>
+                    {/* Besoin d'une methode qui verifie que le releve de notes est good 
+                    navigate to dashboard */}
+                  </div>  
+                )}
+                
+              </section>
+                
+              <section className="rightSection">
+                <h2>Créer un profile</h2>
+
+                {/* navigate permet de changer de page  */} 
+                <button onClick={() => navigate("/profile/addTranscript")}>
+                  Entrez votre relevé de notes
+                </button>
+              </section>
+
+            </div>
 
 
-          <span> OU </span>
 
-          <button onClick={() => setSelection(selection === "televersement" ? "" : "televersement")}>
-            Téléverser votre relevé de notes
-          </button>
 
-          {selection === "televersement" && (
-            <>
-            <div class="forme-groupe">
-              <label htmlFor="document">Téléversez votre releve de notes</label>
-              <input className="forme-telechargement" type="file" id="document" accept=".json"/>
-            </div>  
-            </>
-          )}
-  
-        </nav>
-      </header>
+            <hr></hr>
+            <p>A TRANSFERER</p>
+            <div>
+              <select>
+                <option className="text-center">Choisir votre programme</option>
+                {programs && programs.map(program => (
+                  <option key={program.id} value={program.id}>{ program.id + " - " + program.description}</option>
+                ))}
+              </select>
+            </div>
+
+            <button onClick={() => setSelection(selection === "anneeAdmission" ? "" : "anneeAdmission")}>
+              Année d'admission
+            </button>
+
+            <hr></hr>
+
+
+
+      
+          </main>
+        </div>
+      </div>
     </>
   );
 }

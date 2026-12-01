@@ -1,0 +1,66 @@
+form section {
+    /* background-color : lightskyblue; */
+
+    /* border: 2px solid violet; */
+    border-radius : 1em;
+    
+    margin : 2em 5%;
+    padding : 2em;
+
+    font-size : 1.1em;
+}
+
+form section input {
+    border : 2px solid black;
+    background-color: white;
+
+    margin : 10px;
+}
+
+/* .nomPrincipal {grid-area : "nomPrincipal";}
+.nomFamille {grid-area : "nomFamille";}
+.matricule {grid-area : "matricule";}
+.programme {grid-area : "programme";} */
+
+.infosPerso {
+    background-color : lightskyblue;
+}
+
+.gridInfosPerso {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows : auto auto auto auto;
+    /* grid-template-areas:
+        "nomPrincipal" "nomFamille"
+        "matricule" "programme"; */
+}
+
+
+
+.infosCours {
+    background-color: lightgreen;
+}
+
+.infosCours div h3 {
+    font-size : 1.75em;
+    padding : 15px 0px 0px;
+    margin : 0px;
+    /* background-color: aqua; */
+    
+}
+
+.gridInfosCours {
+    display: grid;
+    grid-template-columns : auto auto;
+    grid-template-rows: auto auto auto auto;
+    
+    /* background-color: aliceblue; */
+    padding : 0px;
+    margin-top : 0px;
+}
+
+
+
+.infosSoumettre {
+    background-color : lightcoral;
+}

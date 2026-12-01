@@ -1,6 +1,8 @@
-import {Outlet} from "react-router";
+import {Navigate, Outlet, useNavigate} from "react-router";
 
 function Dashboard() {
+    const navigate = useNavigate();
+    
     return (
         <div className="dashboard-container w-full h-dvh ">
 
@@ -11,7 +13,7 @@ function Dashboard() {
                     <ul>
                             <li id="sessions-bouton">Toutes les sessions</li>
                             <li id="planifier-bouton">Planifier</li>
-                            <li id="visualiser-bouton">Visualiser</li>
+                            <li id="visualiser-bouton"><button onClick={()=> navigate("/dashboard/visualisation")}>Visualiser</button></li>
                             <li id="restaurer-bouton">Restaurer</li>
                             <li id="exporter-bouton">Exporter</li>
                             <li id="configurer-bouton">Configurer</li>

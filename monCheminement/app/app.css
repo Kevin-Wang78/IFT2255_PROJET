@@ -1,8 +1,24 @@
 @import "tailwindcss";
 
+
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+:root {
+  --backgroundColorContainer : #647d74 ;
+  --backgroundColorWrapper : #f8f6ec;
+  --backgroundColorHeader : #1d5352; 
+  --textColorHeader : #f8f6ec;
+  --textColorHeaderShadow : #719999;
+  --backgroundColorBodySection :#cfe1d3;
+  --borderColorBodySection : #063d41;
+
+  --backgroundColorBodySectionHover : #e6d7ed;
+  --borderColorBodySectionHover : #635483;
+  --textColorBodySectionHover : #635483;
 }
 
 html,
@@ -24,6 +40,78 @@ h2 {
     margin-bottom: 30px;
 }
 
+#container {
+  background-color: var(--backgroundColorContainer);
+}
+
+#wrapper {
+  background-color : var(--backgroundColorWrapper);
+  width: 80%;
+  margin: auto;
+
+}
+.welcomeHeader {
+  background-color : var(--backgroundColorHeader);
+  color : var(--textColorHeader);
+  min-height : 15vh;
+}
+
+.welcomeHeader h1 {
+  /* background-color :var(--backgroundColorHeader); */
+  text-align:center;
+  font-size : 60px;
+  padding : 30px 0px 0px;
+  text-shadow : -3px 3px var(--textColorHeaderShadow);
+}
+
+.welcomeHeader h2 {
+  /* background-color : var(--backgroundColorHeader); */
+  font-size : 35px;
+  margin : 0px;
+  text-shadow : -2px 2px var(--textColorHeaderShadow);
+}
+
+.leftSection {
+  /* grid-area : "leftBody"; */
+
+}
+
+.rightSection {
+  /* grid-area : "rightBody"; */
+  
+}
+
+.profilePickGrid {
+  display: grid;
+  grid-template-columns : 50% 50%;
+  grid-template-rows : 600px;
+  /* grid-template-areas :
+    "leftBody" "rightBody"; */
+  /* background-color: var(--backgroundColorBodySection); */
+}
+
+.profilePickGrid section {
+  background-color: var(--backgroundColorBodySection);
+  border : 5px solid var(--borderColorBodySection);
+  color : var(--borderColorBodySection);
+  border-radius : 7.5em;
+  
+  margin : 2em;
+  padding : 10em 3em;
+}
+
+/* .profilePickGrid section:hover {
+  background-color:var(--backgroundColorBodySectionHover);
+  border : 5px solid var(--borderColorBodySectionHover);
+  color : var(--textColorBodySectionHover)
+} */
+
+.profilePickGrid section h2 {
+  font-size : 40px;
+}
+
+
+
 .introduction button {
     display: block;
     width: fit-content;
@@ -33,7 +121,22 @@ h2 {
     padding: 10px 15px;
     font-size: 20px;
     cursor: pointer;
+    border-radius : 7.5px;
+
+    background-color : var(--borderColorBodySection);
+    color : var(--backgroundColorWrapper);
+    
 }
+
+.introduction button:hover {
+  background-color : var(--borderColorBodySectionHover);
+}
+
+.introduction button:active {
+  background-color: var(--backgroundColorBodySectionHover);
+}
+
+
 
 span {
     display: block;
@@ -74,9 +177,9 @@ option {
 
 }
 
-#add-transcript {
+/* #add-transcript {
   text-align: center;
-}
+} */
 
 #bouton-ajouterCours {
   cursor: pointer;

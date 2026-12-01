@@ -21,6 +21,9 @@ public class ReleveNotes {
     private int credits;
     /** moyenne cumulative de l'etudiant */
     private float gpa;
+    
+    private float[] tableauPoints = {0.0f, 0.5f, 1.0f, 1.3f, 1.7f, 2.0f, 2.3f, 2.7f, 3.0f, 3.3f, 3.7f, 4.0f, 4.3f};
+    private String[] tableauNotes = {"F", "E", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"};
 
     /**
      * Constructeur d'un releve de notes
@@ -115,9 +118,6 @@ public class ReleveNotes {
         coursReussis.forEach ( (k, v) -> { System.out.print("[" + k + ", " + v + "]");} );
     }
 
-
-    private float[] tableauPoints = {0.0f, 0.5f, 1.0f, 1.3f, 1.7f, 2.0f, 2.3f, 2.7f, 3.0f, 3.3f, 3.7f, 4.0f, 4.3f};
-    private String[] tableauNotes = {"F", "E", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"};
 
     //attention la note numerique peut se situer entre deux lettres, ex: 1.9
     public String ConvertirEnLitterale(float noteNumerique) {
