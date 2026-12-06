@@ -1,5 +1,8 @@
 package org.udem.ift2255;
+import io.github.cdimascio.dotenv.Dotenv;
+import org.jdbi.v3.core.Jdbi;
 import org.udem.ift2255.config.ConfigLoader;
+import org.udem.ift2255.controller.CommentaireController;
 import org.udem.ift2255.controller.PlanificationController;
 import org.udem.ift2255.controller.SearchController;
 import org.udem.ift2255.controller.UtilisateurController;
@@ -10,15 +13,35 @@ import io.javalin.Javalin;
 import static io.javalin.apibuilder.ApiBuilder.get;
 import static io.javalin.apibuilder.ApiBuilder.path;
 import static io.javalin.apibuilder.ApiBuilder.post;
+import static org.udem.ift2255.config.SchemaConfig.initSchema;
+
 import io.javalin.json.JavalinJackson3;
+import org.udem.ift2255.repository.CommentaireRepository;
+import org.udem.ift2255.repository.CoursEvalueRepository;
+import org.udem.ift2255.service.CommentaireService;
 
 // Pour faire run le backend, juste faire run le Main dans Main.java
 public class Main {
     static void main() {
 
+        Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
+        String dataPath = dotenv.get("DATA_PATH");
+        if (dataPath == null || dataPath.isEmpty()) {
+            throw new RuntimeException("DATA_PATH is not set in the .env file");
+        }
+        String dburl = "jdbc:sqlite:" + dataPath;
+        Jdbi jdbi = Jdbi.create(dburl);
+
+        initSchema(jdbi);
+
         PlanificationController planificationController = new PlanificationController();
         UtilisateurController utilisateurController = new UtilisateurController();
         SearchController searchController = new SearchController();
+
+        CommentaireRepository commentaireRepository = new CommentaireRepository(jdbi);
+        CoursEvalueRepository coursEvalueRepository = new CoursEvalueRepository(jdbi);
+        CommentaireService commentaireService = new CommentaireService(commentaireRepository, coursEvalueRepository);
+        CommentaireController commentaireController = new CommentaireController(commentaireService);
 
         String baseUrl = ConfigLoader.API_URL;
         IO.print(baseUrl);
@@ -42,6 +65,17 @@ public class Main {
                     // add methods
                 });
             });
+
+            config.routes.apiBuilder(() -> {
+                path("/comments", () -> {
+                    post(commentaireController::createComments);
+                    path("/modify", () -> {
+                        post(commentaireController::modifyComments);
+                    });
+                });
+
+            });
+
 
             config.bundledPlugins.enableCors(cors -> {
                 cors.addRule(it -> {

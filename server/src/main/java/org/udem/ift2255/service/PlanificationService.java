@@ -227,4 +227,18 @@ public class PlanificationService {
 
     }//fin getScheduleList
 
+    public boolean coursExists(String s) {
+        String url = apiUrl + "/courses/" + s + "?include_schedule=false";
+
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url)).build();
+
+        try {
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            return response.statusCode() == 200;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 }
