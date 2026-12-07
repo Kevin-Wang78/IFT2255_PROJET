@@ -1,10 +1,14 @@
 package org.udem.ift2255.controller;
 
 import io.javalin.http.Context;
+import org.jetbrains.annotations.NotNull;
 import org.udem.ift2255.DTO.ProgramBaseDTO;
+import org.udem.ift2255.DTO.SessionDTO;
 import org.udem.ift2255.model.GroupeCours;
 import org.udem.ift2255.service.PlanificationService;
 import org.udem.ift2255.utils.ResultResponse;
+import org.udem.ift2255.utils.Semester;
+
 import java.util.List;
 
 public class PlanificationController {
@@ -48,5 +52,47 @@ public class PlanificationController {
 
     public final void createPlannification(Context ctx) {
         ctx.result("planification created");
+    }
+
+    public void getNext10Sessions(Context ctx) {
+        List<SessionDTO> returnList = Semester.get10Sessions();
+        ResultResponse<List<SessionDTO>> result = new ResultResponse<>();
+
+        if (!returnList.isEmpty()) {
+            result.setSuccess(true);
+            result.setData(returnList);
+            ctx.json(result);
+            ctx.status(200);
+        } else {
+            result.setSuccess(false);
+            result.setMessage("Sessions not found");
+            ctx.json(result);
+            ctx.status(404);
+        }
+    }
+
+    public void generateSession(Context ctx) {
+        ResultResponse<SessionDTO> result = new ResultResponse<>();
+        try {
+            String yearParam = ctx.queryParam("year");
+            String sessionTypeParam = ctx.queryParam("sessionType");
+            SessionDTO session = Semester.generateSession(Integer.parseInt(yearParam), sessionTypeParam);
+
+            if (session != null) {
+                result.setSuccess(true);
+                result.setData(session);
+                ctx.json(result);
+                ctx.status(200);
+            } else {
+                result.setSuccess(false);
+                result.setMessage("Invalid year or session type");
+                ctx.json(result);
+                ctx.status(400);
+            }
+        } catch (Exception e) {
+            result.setSuccess(false);
+            result.setMessage("Error generating session: " + e.getMessage());
+            ctx.status(400);
+        }
     }
 }

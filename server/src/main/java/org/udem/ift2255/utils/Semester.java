@@ -1,4 +1,9 @@
 package org.udem.ift2255.utils;
+import org.udem.ift2255.DTO.SessionDTO;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Semester {
@@ -8,6 +13,9 @@ public class Semester {
     private int tempsHebdoHorsCours;
     private int tempsTotalRequis;
     private String[] sessions;
+
+
+    private static final char[] typeSession = {'H', 'E', 'A'};
 
     public String[] getCours() {
         return cours;
@@ -54,10 +62,46 @@ public class Semester {
             }
             else {
                 sessions[i] = "27" + typeSession[i];
-            }   
+            }
         }
         return sessions;
-    } 
+    }
+
+    public static List<SessionDTO> get10Sessions() {
+        LocalDate today = LocalDate.now();
+        List<SessionDTO> sessions = new ArrayList<>();
+        // next 10 sessions
+        int startingSessionTypeIndex = getStartingSessionTypeIndex(today);
+        for (int i = startingSessionTypeIndex; i < startingSessionTypeIndex + 10; i++) {
+            int year = today.getYear() + (i / 3);
+            char type = typeSession[i % 3];
+            String shortFormat = getYearShortFormat(year);
+            String code = shortFormat + typeSession[i % 3];
+            String description = year + "-" + getSessionDescription(type);
+            sessions.add(new SessionDTO(code, description));
+        }
+        return sessions;
+    }
+
+    public static SessionDTO generateSession(int year, String sessionType) {
+        if (sessionType.trim().isEmpty() || sessionType.length() != 1) {
+            return null;
+        }
+
+        if (year < 2000 || year > 2100) {
+            return null;
+        }
+
+        for (char type : typeSession) {
+            if (type == sessionType.charAt(0)) {
+                String shortFormat = getYearShortFormat(year);
+                String code = shortFormat + type;
+                String description = year + "-" + getSessionDescription(type);
+                return new SessionDTO(code, description);
+            }
+        }
+        return null;
+    }
 
     public void setCours(String[] cours) {
         this.cours = cours;
@@ -81,5 +125,29 @@ public class Semester {
 
     public void setSessions(String[] sessions){
         this.sessions = sessions;
+    }
+
+    public static String getYearShortFormat(int year) {
+        String shortFormat = String.valueOf(year).substring(2, 4);
+        return shortFormat;
+    }
+
+    public static String getSessionDescription(char type) {
+        switch (type) {
+            case 'H': return "Hiver";
+            case 'E': return "Été";
+            case 'A': return "Automne";
+            default: return "Inconnu";
+        }
+    }
+    public static int getStartingSessionTypeIndex(LocalDate today) {
+        int month = today.getMonthValue();
+        if (month >= 1 && month <= 4) {
+            return 0; // Hiver
+        } else if (month >= 5 && month <= 8) {
+            return 1; // Été
+        } else {
+            return 2; // Automne
+        }
     }
 }

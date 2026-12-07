@@ -57,6 +57,12 @@ public class Main {
                         get(planificationController::getAllPrograms);
                     });
                     post(planificationController::createPlannification);
+                    path("/session/next10", () -> {
+                        get(planificationController::getNext10Sessions);
+                    });
+                    path("/session/generate", () -> {
+                        get(planificationController::generateSession);
+                    });
                 });
             });
 
