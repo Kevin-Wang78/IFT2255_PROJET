@@ -1,6 +1,7 @@
 package org.udem.ift2255.repository;
 
 import org.jdbi.v3.core.Jdbi;
+import org.jdbi.v3.core.Handle;
 import org.udem.ift2255.model.CoursEvalue;
 
 import java.util.List;
@@ -68,5 +69,19 @@ public class CoursEvalueRepository {
                         .list()
         );
 
+    }
+    // Les évaluations individuelles constituent la source de vérité des moyennes.
+    public void recalculer(Handle handle, String cours) {
+        handle.createUpdate("""
+            INSERT INTO cours_evalue (cours, difficulteMoyenne, heuresConsacresMoyenne, commentaireCount)
+            SELECT cours, AVG(difficulte), AVG(heuresConsacres), COUNT(*)
+            FROM commentaire WHERE cours = :cours GROUP BY cours
+            ON CONFLICT(cours) DO UPDATE SET
+              difficulteMoyenne = excluded.difficulteMoyenne,
+              heuresConsacresMoyenne = excluded.heuresConsacresMoyenne,
+              commentaireCount = excluded.commentaireCount
+            """).bind("cours", cours).execute();
+        handle.createUpdate("DELETE FROM cours_evalue WHERE cours = :cours AND NOT EXISTS (SELECT 1 FROM commentaire WHERE cours = :cours)")
+                .bind("cours", cours).execute();
     }
 }

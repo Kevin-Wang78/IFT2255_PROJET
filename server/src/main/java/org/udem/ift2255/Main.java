@@ -3,6 +3,8 @@ import io.github.cdimascio.dotenv.Dotenv;
 import org.jdbi.v3.core.Jdbi;
 import org.udem.ift2255.config.ConfigLoader;
 import org.udem.ift2255.controller.CommentaireController;
+import org.udem.ift2255.controller.CatalogueCoursController;
+import org.udem.ift2255.service.CatalogueCoursService;
 import org.udem.ift2255.controller.PlanificationController;
 import org.udem.ift2255.controller.SearchController;
 import org.udem.ift2255.controller.UtilisateurController;
@@ -11,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 import io.javalin.Javalin;
 import static io.javalin.apibuilder.ApiBuilder.get;
+import static io.javalin.apibuilder.ApiBuilder.delete;
 import static io.javalin.apibuilder.ApiBuilder.path;
 import static io.javalin.apibuilder.ApiBuilder.post;
 import static org.udem.ift2255.config.SchemaConfig.initSchema;
@@ -19,6 +22,7 @@ import io.javalin.json.JavalinJackson3;
 import org.udem.ift2255.repository.CommentaireRepository;
 import org.udem.ift2255.repository.CoursEvalueRepository;
 import org.udem.ift2255.service.CommentaireService;
+import org.udem.ift2255.service.PlanifiumClient;
 
 // Pour faire run le backend, juste faire run le Main dans Main.java
 public class Main {
@@ -40,7 +44,9 @@ public class Main {
 
         CommentaireRepository commentaireRepository = new CommentaireRepository(jdbi);
         CoursEvalueRepository coursEvalueRepository = new CoursEvalueRepository(jdbi);
-        CommentaireService commentaireService = new CommentaireService(commentaireRepository, coursEvalueRepository);
+        CatalogueCoursService catalogue = new CatalogueCoursService(new PlanifiumClient());
+        CatalogueCoursController catalogueController = new CatalogueCoursController(catalogue);
+        CommentaireService commentaireService = new CommentaireService(jdbi, commentaireRepository, coursEvalueRepository, catalogue);
         CommentaireController commentaireController = new CommentaireController(commentaireService);
 
         String baseUrl = ConfigLoader.API_URL;
@@ -50,6 +56,7 @@ public class Main {
 
         var app = Javalin.create(config -> {
             config.routes.get("/", ctx -> ctx.result("Hello ift2255"));
+            config.routes.get("/cours/{code}", catalogueController::chercherCours);
 
             config.routes.apiBuilder(() -> {
                 path("/planification", () -> {
@@ -75,6 +82,7 @@ public class Main {
             config.routes.apiBuilder(() -> {
                 path("/comments", () -> {
                     post(commentaireController::createComments);
+                    path("/{id}", () -> delete(commentaireController::supprimerCommentaire));
                     path("/modify", () -> {
                         post(commentaireController::modifyComments);
                     });

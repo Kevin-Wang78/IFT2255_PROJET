@@ -9,6 +9,8 @@ import org.udem.ift2255.utils.ResultResponse;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
+import org.udem.ift2255.service.PlanificationException;
 
 public class CommentaireController {
 
@@ -37,6 +39,10 @@ public class CommentaireController {
             result.setSuccess(true);
             result.setData(comments);
             ctx.status(201).json(result);
+        } catch (PlanificationException e) {
+            result.setSuccess(false);
+            result.setMessage(e.getMessage());
+            ctx.status(e.status()).json(result);
         } catch (ValidationException e) {
             result.setSuccess(false);
             result.setMessage("Erreur de validation : " + e.getErrors());
@@ -71,6 +77,8 @@ public class CommentaireController {
             }
             ctx.status(200).json("Commentaires modifiés avec succès.");
 
+        } catch (NoSuchElementException e) {
+            ctx.status(404).json(e.getMessage());
         } catch (ValidationException e) {
             ctx.status(400).json(e.getErrors());
         } catch (DatabaseException e) {
@@ -82,5 +90,19 @@ public class CommentaireController {
         }
     }
 
+    public void supprimerCommentaire(Context ctx) {
+        ResultResponse<String> result = new ResultResponse<>();
+        try {
+            commentaireService.supprimerCommentaire(Long.parseLong(ctx.pathParam("id")), ctx.queryParam("courseCode"));
+            result.setSuccess(true);
+            result.setMessage("Évaluation supprimée.");
+            ctx.status(200).json(result);
+        } catch (NoSuchElementException e) {
+            result.setSuccess(false); result.setMessage(e.getMessage()); ctx.status(404).json(result);
+        } catch (IllegalArgumentException e) {
+            result.setSuccess(false); result.setMessage(e.getMessage()); ctx.status(400).json(result);
+        } catch (DatabaseException e) {
+            result.setSuccess(false); result.setMessage(e.getMessage()); ctx.status(500).json(result);
+        }
+    }
 }
-

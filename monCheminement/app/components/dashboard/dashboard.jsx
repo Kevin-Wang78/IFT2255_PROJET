@@ -1,4 +1,5 @@
 import {Navigate, Outlet, useNavigate} from "react-router";
+import "../ratingCourse/rating.css";
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -11,9 +12,10 @@ function Dashboard() {
                 <nav className="navigateur-dashboard">
                     <h2>Menu</h2>
                     <ul>
-                            <li id="sessions-bouton">Toutes les sessions</li>
-                            <li id="planifier-bouton">Planifier</li>
+                            <li id="sessions-bouton"><button onClick={()=>navigate("/dashboard/myPlanification")}>Toutes les sessions</button></li>
+                            <li id="planifier-bouton"><button onClick={()=>navigate("/dashboard/planification")}>Planifier</button></li>
                             <li id="visualiser-bouton"><button onClick={()=> navigate("/dashboard/visualisation")}>Visualiser</button></li>
+                            <li id="evaluation-bouton"><button onClick={() => navigate("/dashboard/rateCourse")}>Évaluer un cours</button></li>
                             <li id="restaurer-bouton">Restaurer</li>
                             <li id="exporter-bouton">Exporter</li>
                             <li id="configurer-bouton">Configurer</li>
