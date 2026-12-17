@@ -61,3 +61,11 @@
 .evaluation-cercle strong {border-color:#111827;color:#111827;}
 .evaluation-cercle strong.active {background:#00BFFF;color:#111827;}
 .evaluation-actions button[type="button"] {background:white;color:#111827;}
+#evaluation-commentaire {
+    background-color: white;
+    color: black;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 15px;
+}
