@@ -1,112 +1,77 @@
 package org.udem.ift2255.service;
 
+import org.jdbi.v3.core.Jdbi;
 import org.udem.ift2255.DTO.CommentDTO;
 import org.udem.ift2255.Exceptions.DatabaseException;
 import org.udem.ift2255.model.Commentaire;
 import org.udem.ift2255.model.CoursEvalue;
 import org.udem.ift2255.repository.CommentaireRepository;
 import org.udem.ift2255.repository.CoursEvalueRepository;
-
 import java.util.List;
+import java.util.NoSuchElementException;
 
 public class CommentaireService {
-
+    final Jdbi jdbi;
     final CommentaireRepository commentaireRepository;
     final CoursEvalueRepository coursEvalueRepository;
-    final PlanificationService planificationService;
-    public CommentaireService(CommentaireRepository commentaireRepository, CoursEvalueRepository coursEvalueRepository) {
+    final CatalogueCoursService catalogue;
+
+    public CommentaireService(Jdbi jdbi, CommentaireRepository commentaireRepository,
+            CoursEvalueRepository coursEvalueRepository, CatalogueCoursService catalogue) {
+        this.jdbi = jdbi;
         this.commentaireRepository = commentaireRepository;
         this.coursEvalueRepository = coursEvalueRepository;
-        this.planificationService = new PlanificationService();
+        this.catalogue = catalogue;
     }
 
-    public CommentDTO createComment(CommentDTO commentDTO) throws DatabaseException {
+    public CommentDTO createComment(CommentDTO dto) throws DatabaseException {
+        validateCommentDTO(dto);
+        catalogue.chercherCours(dto.courseCode());
         try {
-            validateCommentDTO(commentDTO);
-            // verify cours exits
-            if (!planificationService.coursExists(commentDTO.courseCode())) {
-                throw new IllegalArgumentException("Le cours spécifié n'existe pas.");
-            }
-
-            Commentaire commentaire = new Commentaire(
-                    commentDTO.courseCode(),
-                    commentDTO.rating(),
-                    commentDTO.hours()
-            );
-            Commentaire saved = commentaireRepository.create(commentaire);
-            createOrUpdateCoursEvalue(saved);
-
-//            CoursEvalue coursEvalue = coursEvalueRepository.findByCours(commentDTO.courseCode());
-//            if (coursEvalue != null) {
-//                // calculate new averages
-//                double totalDifficulte = coursEvalue.getDifficulteMoyenne() * coursEvalue.getCommentaireCount() + commentDTO.rating();
-//                double totalHeures = coursEvalue.getHeuresConsacresMoyenne() * coursEvalue.getCommentaireCount() + commentDTO.hours();
-//                int newCount = coursEvalue.getCommentaireCount() + 1;
-//                coursEvalue.setDifficulteMoyenne(totalDifficulte / newCount);
-//                coursEvalue.setHeuresConsacresMoyenne(totalHeures / newCount);
-//                coursEvalue.setCommentaireCount(newCount);
-//                coursEvalueRepository.update(coursEvalue);
-//            } else {
-//                CoursEvalue newCoursEvalue = new CoursEvalue(commentDTO.courseCode());
-//                newCoursEvalue.setCommentaireCount(1);
-//                newCoursEvalue.setDifficulteMoyenne(commentDTO.rating());
-//                newCoursEvalue.setHeuresConsacresMoyenne(commentDTO.hours());
-//                coursEvalueRepository.create(newCoursEvalue);
-//            }
-            return CommentDTO.toDTO(saved);
-
-        } catch (IllegalArgumentException e) {
-            System.err.println("Validation error: " + e.getMessage());
-            throw e;
-        } catch (DatabaseException e) {
-            System.err.println("Database error: " + e.getMessage());
-            throw e;
-        }
+            return jdbi.inTransaction(handle -> {
+                Commentaire saved = commentaireRepository.create(handle,
+                        new Commentaire(dto.courseCode(), dto.rating(), dto.hours()));
+                coursEvalueRepository.recalculer(handle, dto.courseCode());
+                return CommentDTO.toDTO(saved);
+            });
+        } catch (RuntimeException e) { throw new DatabaseException("Création impossible.", e); }
     }
 
-    public void modifyComment(CommentDTO commentDTO) throws DatabaseException {
-        validateCommentDTO(commentDTO);
-        Commentaire commentaire = CommentDTO.toEntity(commentDTO);
+    public void modifyComment(CommentDTO dto) throws DatabaseException {
+        validateCommentDTO(dto);
+        if (dto.id() == null || dto.id() <= 0) throw new IllegalArgumentException("Identifiant invalide.");
         try {
-            commentaireRepository.modifier(commentaire);
-            createOrUpdateCoursEvalue(commentaire);
-        } catch (DatabaseException e) {
-            System.err.println("Database error: " + e.getMessage());
-            throw e;
-        }
+            jdbi.useTransaction(handle -> {
+                commentaireRepository.modifier(handle, CommentDTO.toEntity(dto));
+                coursEvalueRepository.recalculer(handle, dto.courseCode());
+            });
+        } catch (NoSuchElementException e) { throw e; }
+        catch (RuntimeException e) { throw new DatabaseException("Modification impossible.", e); }
     }
 
-    // find evaluated cours by list of course codes, integrate with courses for courses planning
+    public void supprimerCommentaire(long id, String cours) throws DatabaseException {
+        if (id <= 0) throw new IllegalArgumentException("Identifiant invalide.");
+        validerCode(cours);
+        try {
+            jdbi.useTransaction(handle -> {
+                commentaireRepository.supprimer(handle, id, cours);
+                coursEvalueRepository.recalculer(handle, cours);
+            });
+        } catch (NoSuchElementException e) { throw e; }
+        catch (RuntimeException e) { throw new DatabaseException("Suppression impossible.", e); }
+    }
+
     public List<CoursEvalue> getEvaluatedCourses(List<String> courseCodes) {
         return coursEvalueRepository.getCourseRating(courseCodes);
     }
-
-    private void createOrUpdateCoursEvalue(Commentaire commentaire) throws DatabaseException {
-        CoursEvalue coursEvalue = coursEvalueRepository.findByCours(commentaire.getCours());
-        if (coursEvalue != null) {
-            // calculate new averages
-            double totalDifficulte = coursEvalue.getDifficulteMoyenne() * coursEvalue.getCommentaireCount() + commentaire.getDifficulte();
-            double totalHeures = coursEvalue.getHeuresConsacresMoyenne() * coursEvalue.getCommentaireCount() + commentaire.getHeuresConsacres();
-            int newCount = coursEvalue.getCommentaireCount() + 1;
-            coursEvalue.setDifficulteMoyenne(totalDifficulte / newCount);
-            coursEvalue.setHeuresConsacresMoyenne(totalHeures / newCount);
-            coursEvalue.setCommentaireCount(newCount);
-            coursEvalueRepository.update(coursEvalue);
-        } else {
-            CoursEvalue newCoursEvalue = new CoursEvalue(commentaire.getCours());
-            newCoursEvalue.setCommentaireCount(1);
-            newCoursEvalue.setDifficulteMoyenne(commentaire.getDifficulte());
-            newCoursEvalue.setHeuresConsacresMoyenne(commentaire.getHeuresConsacres());
-            coursEvalueRepository.create(newCoursEvalue);
-        }
+    private void validerCode(String code) {
+        if (code == null || !code.matches("[A-Z]{3}[0-9]{4}[A-Z]?"))
+            throw new IllegalArgumentException("Code de cours invalide.");
     }
-    // validation
-    private void validateCommentDTO(CommentDTO commentDTO) {
-        if (commentDTO.rating() < 1 || commentDTO.rating() > 5) {
-            throw new IllegalArgumentException("Le niveau de la difficulté doit être entre 1 et 5.");
-        }
-        if (commentDTO.hours() < 0) {
-            throw new IllegalArgumentException("Les heures consacrées doivent être non négatives.");
-        }
+    private void validateCommentDTO(CommentDTO dto) {
+        if (dto == null) throw new IllegalArgumentException("Évaluation manquante.");
+        validerCode(dto.courseCode());
+        if (dto.rating() < 1 || dto.rating() > 5) throw new IllegalArgumentException("La difficulté doit être entre 1 et 5.");
+        if (dto.hours() < 0) throw new IllegalArgumentException("Les heures doivent être non négatives.");
     }
 }

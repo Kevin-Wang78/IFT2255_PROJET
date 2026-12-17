@@ -1,0 +1,10 @@
+/* Ajouts ciblés : les autres pages conservent leur CSS d'origine. */
+.transcript-catalogue .verification-code {display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;}
+.transcript-catalogue .verification-code input {flex:1;min-width:100px;}
+.transcript-catalogue .verification-code button,.transcript-catalogue .transcript-retour {background:#00BFFF;color:#111827;border:2px solid black;border-radius:5px;padding:5px 10px;cursor:pointer;}
+.transcript-catalogue .transcript-retour {margin-left:16px;}
+.transcript-catalogue input[readonly] {background:#e8e8e8;color:#111827;}
+.transcript-catalogue .gridInfosCours select {height:auto;margin:10px;width:auto;min-height:32px;border:2px solid black;background:white;color:#111827;}
+.transcript-catalogue .transcript-erreur,.transcript-catalogue .transcript-valide {grid-column:1/-1;text-align:left;color:#991b1b;}
+.transcript-catalogue .transcript-valide {color:#166534;}
+.transcript-catalogue button:disabled {opacity:.5;cursor:not-allowed;}

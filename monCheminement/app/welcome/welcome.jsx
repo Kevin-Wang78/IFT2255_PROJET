@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import ReleveNotes from "./ReleveNotes";
 import { useNavigate } from "react-router";
 
 export function Welcome() {
@@ -48,24 +47,8 @@ export function Welcome() {
                 </button>
               </section>
 
-            </div>
-
-
-
-
-
-
-            <button onClick={() => setSelection(selection === "anneeAdmission" ? "" : "anneeAdmission")}>
-              Année d'admission
-            </button>
-
-
-
-
-
-
-      
-          </main>
+            </div> 
+         </main>
         </div>
       </div>
     </>
