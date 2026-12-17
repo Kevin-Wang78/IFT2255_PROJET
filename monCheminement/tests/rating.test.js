@@ -123,3 +123,67 @@ test("modifier ou supprimer : échec sans confirmation",async()=>{
     await assert.rejects(supprimerEvaluation(base,12,"IFT2255",fake),/introuvable/);
     await assert.rejects(supprimerEvaluation(base,undefined,"IFT2255",fake),/Identifiant/);
 });
+
+import {restaurerLignesReleve, lireEvaluations, CLE_EVALUATIONS} from "../app/components/ratingCourse/ratingApi.js";
+const mem = values => {const m=new Map(Object.entries(values));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
+test("relevé déjà sauvegardé : boutons non bloqués après réouverture",()=>{
+    const local=mem({[CLE_RELEVE]:JSON.stringify(preparerReleve([entree]))});
+    const lignes=restaurerLignesReleve(lireReleve(mem({}),local));
+    assert.equal(lignes[0].verifie,true);
+    assert.equal(lignes[0].resultat,"A");
+    assert.equal(lignes.some(c=>!c.verifie||!c.resultat),false);
+});
+test("ancien relevé partiel : préserver le sigle et la note et demander une vérification",()=>{
+    const local=mem({[CLE_RELEVE]:JSON.stringify([{code:"ift2255",resultat:"D"},{code:"BIO1803"},entree,{code:"MAT1400",resultat:"F"}])});
+    const lignes=restaurerLignesReleve(lireReleve(mem({}),local));
+    assert.equal(lignes.length,3); assert.equal(lignes[0].verifie,true);
+    assert.equal(lignes[1].verifie,false); assert.equal(lignes[2].resultat,"F");
+    assert.equal(lignes[2].verifie,false);
+});
+test("JSON local illisible : récupérer le relevé de l'onglet sans effacer les données",()=>{
+    const local=mem({[CLE_RELEVE]:"{illisible"});
+    const onglet=mem({[CLE_RELEVE]:JSON.stringify(preparerReleve([entree]))});
+    assert.equal(lireReleve(onglet,local)[0].code,"IFT2255");
+    assert.equal(local.getItem(CLE_RELEVE),"{illisible");
+});
+test("ancien format de codes seul récupéré après JSON invalide",()=>{
+    const local=mem({[CLE_RELEVE]:"null",[CLE_COURS_TERMINES]:'["IFT2255"]'});
+    assert.deepEqual(lireReleve(mem({}),local),[{code:"IFT2255"}]);
+});
+test("ancienne évaluation illisible n'empêche pas de récupérer celles de l'onglet",()=>{
+    const local=mem({[CLE_EVALUATIONS]:"{"});
+    const saved={IFT2255:{id:7,rating:3,hours:6}};
+    assert.deepEqual(lireEvaluations(mem({[CLE_EVALUATIONS]:JSON.stringify(saved)}),local),saved);
+});
+test("évaluations : une référence invalide ne masque pas une référence valide",()=>{
+    const saved={IFT2255:{id:7,rating:3,hours:6},BIO1803:{rating:5,hours:6}};
+    assert.deepEqual(lireEvaluations(mem({[CLE_EVALUATIONS]:JSON.stringify(saved)})),{IFT2255:saved.IFT2255});
+});
+test("modification : vrai objet Response avec enveloppe JSON uniforme",async()=>{
+    const e=creerEvaluation("IFT2255",4,6);
+    assert.deepEqual(await modifierEvaluation(base,7,e,async()=>new Response(JSON.stringify({success:true,data:[{id:7,...e}]}),{status:200})),{id:7,...e});
+});
+test("modification : ancienne réponse texte exacte acceptée",async()=>{
+    const e=creerEvaluation("IFT2255",4,6);
+    assert.deepEqual(await modifierEvaluation(base,7,e,async()=>new Response("Commentaires modifiés avec succès.",{status:200})),{id:7,...e});
+});
+test("suppression : vraie réponse JSON de succès",async()=>{
+    await supprimerEvaluation(base,7,"IFT2255",async()=>new Response(JSON.stringify({success:true,message:"Évaluation supprimée."}),{status:200}));
+});
+test("HTTP 404 métier : distinguer une évaluation absente d'une route absente",async()=>{
+    const absente=async()=>new Response(JSON.stringify({success:false,message:"Évaluation introuvable."}),{status:404});
+    const route=async()=>new Response("Not Found",{status:404});
+    await assert.rejects(supprimerEvaluation(base,7,"IFT2255",absente),e=>e.statut===404&&e.evaluationIntrouvable===true);
+    await assert.rejects(supprimerEvaluation(base,7,"IFT2255",route),e=>e.statut===404&&!e.evaluationIntrouvable);
+});
+test("HTTP 500 non JSON : afficher le statut sans annoncer une suppression",async()=>{
+    await assert.rejects(supprimerEvaluation(base,7,"IFT2255",async()=>new Response("Internal Server Error",{status:500})),/HTTP 500/);
+});
+test("réponse HTML 200 : ne pas annoncer un succès",async()=>{
+    await assert.rejects(modifierEvaluation(base,7,creerEvaluation("IFT2255",4,6),async()=>new Response("<html>page</html>",{status:200})),/HTTP 200/);
+});
+test("cours précédemment vérifié : nouvelle vérification obligatoire avant sauvegarde",async()=>{
+    const lignes=restaurerLignesReleve(preparerReleve([entree]));
+    assert.equal(lignes[0].verifie,true);
+    await assert.rejects(verifierReleve(base,lignes,async()=>reponse({success:false,message:"Cours introuvable"},404)),/introuvable/);
+});

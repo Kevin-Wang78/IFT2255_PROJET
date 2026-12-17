@@ -23,7 +23,7 @@ export async function envoyerEvaluation(apiUrl, evaluation, fetcher = fetch) {
     }
     let response;
     try {
-        response = await fetcher(apiUrl.replace(/\/+$/, "") + "/comments", {
+        response = await fetcher(apiUrl.trim().replace(/\/+$/, "") + "/comments", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify([evaluation])
@@ -67,12 +67,61 @@ export function preparerReleve(liste) {
         return { code, nom, credits, resultat };
     });
 }
+// Lire les anciens formats sans effacer le relevé ou les évaluations.
 export function lireReleve(stockage, stockageLocal = stockage) {
-    const brut = stockageLocal.getItem(CLE_RELEVE) ?? stockage.getItem(CLE_RELEVE);
-    if (brut !== null) return preparerReleve(JSON.parse(brut));
-    // Compatibilité avec la première version du formulaire (codes seulement).
-    const codes = JSON.parse(stockageLocal.getItem(CLE_COURS_TERMINES) ?? stockage.getItem(CLE_COURS_TERMINES) ?? "[]");
-    return Array.isArray(codes) ? [...new Set(codes.map(normaliserCode))].filter(c => /^[A-Z]{3}\d{4}[A-Z]?$/.test(c)).map(code => ({code})) : [];
+    for (const source of [stockageLocal, stockage]) {
+        const brut = source.getItem(CLE_RELEVE);
+        if (brut === null) continue;
+        try {
+            const liste = JSON.parse(brut);
+            if (!Array.isArray(liste)) continue;
+            const cours = new Map();
+            for (const c of liste) {
+                const code = normaliserCode(typeof c === "string" ? c : c?.code);
+                if (!/^[A-Z]{3}\d{4}[A-Z]?$/.test(code)) continue;
+                let ligne = {code};
+                try { ligne = preparerReleve([{...c, code}])[0]; }
+                catch {
+                    const resultat = String(c?.resultat ?? "").trim().toUpperCase();
+                    if (["A+","A","A-","B+","B","B-","C+","C","C-","D+","D","E","F"].includes(resultat)) ligne.resultat = resultat;
+                }
+                if (!cours.has(code) || ligne.nom) cours.set(code, ligne);
+            }
+            if (cours.size || liste.length === 0) return [...cours.values()];
+        } catch { /* Essayer l'autre stockage ou l'ancien format. */ }
+    }
+    for (const source of [stockageLocal, stockage]) {
+        try {
+            const codes = JSON.parse(source.getItem(CLE_COURS_TERMINES) ?? "null");
+            if (Array.isArray(codes)) return [...new Set(codes.map(normaliserCode))].filter(c => /^[A-Z]{3}\d{4}[A-Z]?$/.test(c)).map(code => ({code}));
+        } catch { /* Une ancienne valeur illisible ne bloque pas la page. */ }
+    }
+    return [];
+}
+
+// Un cours complet déjà enregistré peut être affiché comme vérifié ; la banque
+// sera interrogée à nouveau au moment de sauvegarder le relevé.
+export function restaurerLignesReleve(liste) {
+    return liste.map((c, id) => {
+        const ligne = {id, code:c.code, nom:"", credits:"", resultat:c.resultat??"", verifie:false, erreur:""};
+        try { return {...ligne, ...preparerReleve([c])[0], verifie:true}; }
+        catch { return {...ligne, erreur:"Vérifiez ce cours et complétez son résultat scolaire."}; }
+    });
+}
+
+export function lireEvaluations(stockage, stockageLocal = stockage) {
+    for (const source of [stockageLocal, stockage]) {
+        try {
+            const brut = source.getItem(CLE_EVALUATIONS);
+            if (brut === null) continue;
+            const saved = JSON.parse(brut);
+            if (!saved || typeof saved !== "object" || Array.isArray(saved)) continue;
+            return Object.fromEntries(Object.entries(saved).filter(([code,e]) =>
+                /^[A-Z]{3}\d{4}[A-Z]?$/.test(code) && Number.isSafeInteger(e?.id) && e.id>0 &&
+                Number.isInteger(e.rating) && e.rating>=1 && e.rating<=5 && Number.isInteger(e.hours) && e.hours>=0));
+        } catch { /* Essayer l'autre stockage. */ }
+    }
+    return {};
 }
 
 // Les cours et résultats restent dans ce navigateur, sans nom ni matricule.
@@ -100,14 +149,38 @@ export async function verifierCours(apiUrl, code, fetcher = fetch) {
         throw new Error("Informations du catalogue incomplètes : " + code);
     return c;
 }
+// Lire les réponses JSON et fournir un diagnostic HTTP si le serveur envoie du texte.
+export class ErreurAPI extends Error {
+    constructor(message, statut, evaluationIntrouvable = false) {
+        super(message);
+        this.name = "ErreurAPI";
+        this.statut = statut;
+        this.evaluationIntrouvable = evaluationIntrouvable;
+    }
+}
+const confirmationLegacy = "Commentaires modifiés avec succès.";
 async function requete(apiUrl, path, options, fetcher) {
     if (!apiUrl) throw new Error("Adresse du serveur manquante : configurez VITE_BASE_URL.");
     let response;
-    try { response = await fetcher(apiUrl.replace(/\/+$/, "") + path, options); }
+    try { response = await fetcher(apiUrl.trim().replace(/\/+$/, "") + path, options); }
     catch { throw new Error("Impossible de joindre le serveur."); }
-    let data;
-    try { data = await response.json(); } catch { throw new Error("Réponse inattendue du serveur."); }
-    if (!response.ok || data?.success === false) throw new Error(typeof data === "string" ? data : data?.message || `Erreur HTTP ${response.status}`);
+    let data, texte = "", jsonValide = false;
+    try {
+        if (typeof response.text === "function") {
+            texte = await response.text();
+            data = JSON.parse(texte);
+        } else { data = await response.json(); }
+        jsonValide = true;
+    } catch { /* Certains serveurs ou anciennes routes répondent en texte. */ }
+    if (!jsonValide && response.ok && path === "/comments/modify" && texte.trim() === confirmationLegacy) return confirmationLegacy;
+    const message = typeof data === "string" ? data : data?.message;
+    if (!response.ok || data?.success === false) {
+        // Une 404 de route (HTML/texte générique) ne prouve pas que l'évaluation est absente.
+        const absente = response.status === 404 && jsonValide && message === "Évaluation introuvable.";
+        const detail = message || (!jsonValide && texte.trim() && !/<[a-z!/]/i.test(texte) ? texte.trim().slice(0,200) : "Réponse inattendue du serveur");
+        throw new ErreurAPI(`${detail} (HTTP ${response.status}).`, response.status, absente);
+    }
+    if (!jsonValide) throw new ErreurAPI(`Réponse inattendue du serveur (HTTP ${response.status}).`, response.status);
     return data;
 }
 export async function verifierReleve(apiUrl, liste, fetcher = fetch) {
@@ -130,7 +203,7 @@ function verifierId(id) {
 export async function modifierEvaluation(apiUrl, id, evaluation, fetcher = fetch) {
     verifierId(id);
     const data = await requete(apiUrl, "/comments/modify", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify([{id,...evaluation}])},fetcher);
-    if (typeof data !== "string" && data?.success !== true) throw new Error("Modification non confirmée.");
+    if (data !== confirmationLegacy && data?.success !== true) throw new Error("Modification non confirmée.");
     return {id,...evaluation};
 }
 export async function supprimerEvaluation(apiUrl, id, code, fetcher = fetch) {

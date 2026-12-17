@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { CLE_EVALUATIONS, lireReleve, creerEvaluation, envoyerEvaluation, modifierEvaluation, supprimerEvaluation } from "./ratingApi.js";
+import { CLE_EVALUATIONS, lireReleve, lireEvaluations, creerEvaluation, envoyerEvaluation, modifierEvaluation, supprimerEvaluation } from "./ratingApi.js";
 import "./rating.css";
 
 export default function Rating() {
@@ -11,6 +11,7 @@ export default function Rating() {
     const [heures, setHeures] = useState("");
     const [erreur, setErreur] = useState("");
     const [message, setMessage] = useState("");
+    const [referenceAbsente, setReferenceAbsente] = useState("");
     const [charge, setCharge] = useState(false);
     const [enCours, setEnCours] = useState(false);
     const verrou = useRef(false);
@@ -18,19 +19,18 @@ export default function Rating() {
     useEffect(() => {
         try {
             setCours(lireReleve(sessionStorage, localStorage));
-            const saved = JSON.parse(localStorage.getItem(CLE_EVALUATIONS) ?? sessionStorage.getItem(CLE_EVALUATIONS) ?? "{}");
-            if (saved && typeof saved === "object" && !Array.isArray(saved)) setEvaluations(saved);
+            setEvaluations(lireEvaluations(sessionStorage,localStorage));
         } catch { setErreur("Impossible de lire le relevé. Veuillez le saisir à nouveau."); }
         finally { setCharge(true); }
     }, []);
 
     function ouvrir(c) {
-        setCode(c); setDifficulte(evaluations[c]?.rating ?? 0); setHeures(evaluations[c] ? String(evaluations[c].hours) : ""); setErreur(""); setMessage("");
+        setCode(c); setDifficulte(evaluations[c]?.rating ?? 0); setHeures(evaluations[c] ? String(evaluations[c].hours) : ""); setErreur(""); setMessage(""); setReferenceAbsente("");
     }
     async function soumettre(event) {
         event.preventDefault();
         if (verrou.current) return;
-        setErreur(""); setMessage("");
+        setErreur(""); setMessage(""); setReferenceAbsente("");
         let evaluation;
         try {
             if (!cours.some(c => c.code === code)) throw new Error("Choisissez un cours du relevé.");
@@ -46,13 +46,13 @@ export default function Rating() {
             setMessage(`Évaluation de ${evaluation.courseCode} enregistrée.`);
             try { localStorage.setItem(CLE_EVALUATIONS, JSON.stringify(liste)); sessionStorage.setItem(CLE_EVALUATIONS, JSON.stringify(liste)); }
             catch { setMessage(`Évaluation de ${evaluation.courseCode} enregistrée sur le serveur, mais le navigateur ne peut pas conserver sa confirmation.`); }
-        } catch (e) { setErreur(e.message); }
+        } catch (e) { setErreur(e.message); if(e.evaluationIntrouvable) setReferenceAbsente(code); }
         finally { verrou.current = false; setEnCours(false); }
     }
 
     async function enlever(c) {
         if (verrou.current || !window.confirm(`Enlever votre évaluation de ${c} ?`)) return;
-        verrou.current=true;setEnCours(true);setErreur("");setMessage("");
+        verrou.current=true;setEnCours(true);setErreur("");setMessage("");setReferenceAbsente("");
         try {
             await supprimerEvaluation(import.meta.env.VITE_BASE_URL,evaluations[c].id,c);
             const liste={...evaluations};delete liste[c];setEvaluations(liste);
@@ -60,8 +60,16 @@ export default function Rating() {
             setMessage(`Évaluation de ${c} supprimée.`);
             try {localStorage.setItem(CLE_EVALUATIONS,JSON.stringify(liste));sessionStorage.setItem(CLE_EVALUATIONS,JSON.stringify(liste));}
             catch {setMessage("Évaluation supprimée sur le serveur, mais le navigateur n'a pas pu actualiser sa confirmation.");}
-        } catch(e){setErreur(e.message);}
+        } catch(e){setErreur(e.message);if(e.evaluationIntrouvable) setReferenceAbsente(c);}
         finally{verrou.current=false;setEnCours(false);}
+    }
+    function retirerReference(c) {
+        if (!window.confirm("Cette évaluation est introuvable dans la base actuelle. Retirer uniquement sa référence de ce navigateur ?")) return;
+        const liste={...evaluations};delete liste[c];
+        try {localStorage.setItem(CLE_EVALUATIONS,JSON.stringify(liste));sessionStorage.setItem(CLE_EVALUATIONS,JSON.stringify(liste));}
+        catch {setErreur("Impossible de mettre à jour le stockage du navigateur.");return;}
+        setEvaluations(liste);setReferenceAbsente("");setCode("");setErreur("");
+        setMessage("Référence locale retirée. Vous pouvez évaluer ce cours à nouveau. Aucune autre donnée n’a été supprimée.");
     }
     return <div className="evaluation-page">
         <h1>Mes cours déjà suivis</h1>
@@ -78,6 +86,7 @@ export default function Rating() {
                 <button type="button" disabled={enCours} onClick={()=>enlever(c.code)}>Enlever mon évaluation</button></div> :
                 <button type="button" disabled={enCours} onClick={() => ouvrir(c.code)}>Noter le cours</button>}
             </div>
+            {referenceAbsente===c.code && <div role="alert"><p>Cette évaluation n'existe plus dans la base de données actuelle.</p><button type="button" disabled={enCours} onClick={()=>retirerReference(c.code)}>Retirer uniquement la référence locale</button></div>}
             {code === c.code && <form className="evaluation-form" onSubmit={soumettre}>
                 <fieldset disabled={enCours}><legend>Évaluation de {c.code}</legend>
                     <fieldset className="evaluation-difficulte"><legend>Niveau de difficulté</legend>

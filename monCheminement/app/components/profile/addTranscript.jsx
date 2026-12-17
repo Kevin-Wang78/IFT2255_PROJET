@@ -1,6 +1,6 @@
 import { useNavigate, useSearchParams } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { conserverReleve, lireReleve, verifierCours, verifierReleve, fusionnerReleve, normaliserCode } from "../ratingCourse/ratingApi.js";
+import { conserverReleve, lireReleve, verifierCours, verifierReleve, normaliserCode, restaurerLignesReleve } from "../ratingCourse/ratingApi.js";
 import '/style/createTranscriptStyle.css';
 import './transcriptCatalogue.css';
 import poubelle from "/style/ressources/poubelle.png";
@@ -24,8 +24,9 @@ export default function AddTranscript() {
         try {
             const anciens = lireReleve(sessionStorage,localStorage);
             setExistant(anciens);
+            if (ajout || !anciens.length) {setCours([vide(0)]);prochainId.current=1;}
             if (!ajout && anciens.length) {
-                setCours(anciens.map((c,i)=>({...vide(i),...c,credits:c.credits??"",resultat:c.resultat??""})));
+                setCours(restaurerLignesReleve(anciens));
                 prochainId.current=anciens.length;
             }
         } catch(e) {setErreur(e.message);}
@@ -49,11 +50,11 @@ export default function AddTranscript() {
         if (verrou.current) return;
         setErreur("");
         if (cours.some(c=>!c.verifie)) {setErreur("Vérifiez chaque code de cours avant de continuer.");return;}
-        if (ajout && existant.some(c=>!c.resultat)) {setErreur("Ancien relevé incomplet : revenez au relevé complet pour renseigner les résultats.");return;}
+        if (ajout && restaurerLignesReleve(existant).some(c=>!c.verifie)) {setErreur("Ancien relevé incomplet : revenez au relevé complet pour renseigner les résultats.");return;}
         verrou.current=true;setBusy(true);
         try {
-            const liste=await verifierReleve(base,cours);
-            const releve=ajout?fusionnerReleve(existant,liste):liste;
+            const liste=await verifierReleve(base,ajout?[...existant,...cours]:cours);
+            const releve=liste;
             conserverReleve(releve,sessionStorage,localStorage);
             navigate("/dashboard/rateCourse");
         } catch(e) {setErreur(e.message);}
@@ -63,13 +64,15 @@ export default function AddTranscript() {
         <header className="welcomeHeader"><h1>{ajout?"Ajouter des cours suivis":"Relevé de notes"}</h1></header>
         <main><form onSubmit={soumettreReleve}>
             {!ajout && <section className="infosPerso"><h2>Informations personnelles</h2><section className="gridInfosPerso">
-                <label htmlFor="nomPrincipal">Prénom :</label><input id="nomPrincipal" required disabled={busy}/>
-                <label htmlFor="nomFamille">Nom de famille :</label><input id="nomFamille" required disabled={busy}/>
-                <label htmlFor="matricule">Matricule :</label><input id="matricule" required disabled={busy}/>
-                <label htmlFor="programme">Programme :</label><input id="programme" required disabled={busy}/>
+                <label htmlFor="nomPrincipal">Prénom :</label><input id="nomPrincipal" required={!existant.length} disabled={busy}/>
+                <label htmlFor="nomFamille">Nom de famille :</label><input id="nomFamille" required={!existant.length} disabled={busy}/>
+                <label htmlFor="matricule">Matricule :</label><input id="matricule" required={!existant.length} disabled={busy}/>
+                <label htmlFor="programme">Programme :</label><input id="programme" required={!existant.length} disabled={busy}/>
             </section></section>}
             <section className="infosCours"><h2>Informations sur les cours</h2>
                 {ajout && <p>{existant.length} cours déjà dans le relevé.</p>}
+                {!ajout && existant.length>0 && <p>Relevé récupéré. Les cours déjà enregistrés seront revérifiés avant la sauvegarde.</p>}
+                {ajout && restaurerLignesReleve(existant).some(c=>!c.verifie) && <p className="transcript-erreur">Votre ancien relevé doit être complété. <button type="button" disabled={busy} onClick={()=>navigate("/profile/addTranscript")}>Compléter mon relevé</button></p>}
                 {cours.map((c,i)=><div key={c.id}><h3>Cours {i+1}</h3>
                     <section className="gridInfosCoursEtPoubelle"><section className="gridInfosCours">
                         <label htmlFor={`codeCours-${c.id}`}>Code du cours :</label>
@@ -82,11 +85,11 @@ export default function AddTranscript() {
                     </section><button className="supprimer" type="button" disabled={busy} onClick={()=>setCours(old=>old.filter(x=>x.id!==c.id))}><img src={poubelle} alt="Retirer ce cours"/></button></section>
                 </div>)}
                 <section className="ajouterCours"><button id="bouton-ajouterCours" type="button" disabled={busy||cours.some(c=>!c.verifie||!c.resultat)} onClick={()=>{const id=prochainId.current++;setCours(old=>[...old,vide(id)]);}}>+ Ajouter un cours</button></section>
-                {!ajout && <section className="gpa"><label htmlFor="gpa">Résultat (GPA) :</label><input type="number" id="gpa" step="0.01" min="0" max="4.3" required disabled={busy}/></section>}
+                {!ajout && <section className="gpa"><label htmlFor="gpa">Résultat (GPA) :</label><input type="number" id="gpa" step="0.01" min="0" max="4.3" required={!existant.length} disabled={busy}/></section>}
             </section>
             {erreur && <p className="transcript-erreur" role="alert">{erreur}</p>}
             {busy && <p role="status">Vérification du catalogue…</p>}
-            <section className="infosSoumettre"><button id="bouton-dashboard" type="submit" disabled={!charge||busy||cours.some(c=>!c.verifie||!c.resultat)||(ajout&&!cours.length)}>Continuer</button>
+            <section className="infosSoumettre"><button id="bouton-dashboard" type="submit" disabled={!charge||busy||cours.some(c=>!c.verifie||!c.resultat)||(ajout&&(!cours.length||restaurerLignesReleve(existant).some(c=>!c.verifie)))}>Continuer</button>
             {ajout && <button className="transcript-retour" type="button" disabled={busy} onClick={()=>navigate("/dashboard/rateCourse")}>Annuler</button>}</section>
         </form></main>
     </div></div>;
