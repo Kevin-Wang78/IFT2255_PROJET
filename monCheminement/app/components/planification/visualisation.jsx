@@ -1,9 +1,11 @@
-import GrapheProgression from "../components/GrapheProgression";
+import GrapheProgression from "../GrapheProgression";
 
-export default function Visualisation () {
+export default function Visualisation() {
     return (
         <div>
-            visualisation
+            <h2>Progression scolaire</h2>
+
+            <GrapheProgression />
         </div>
-    )
+    );
 }

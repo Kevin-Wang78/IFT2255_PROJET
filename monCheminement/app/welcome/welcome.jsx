@@ -72,9 +72,6 @@ export function Welcome() {
 
             </div>
 
-
-
-
             <hr></hr>
             <p>A TRANSFERER</p>
             <div>
@@ -86,8 +83,8 @@ export function Welcome() {
               </select>
             </div>
 
-            <button onClick={() => setSelection(selection === "anneeAdmission" ? "" : "anneeAdmission")}>
-              Année d'admission
+            <button onClick={() => navigate("/dashboard")}>
+              Entrez
             </button>
 
             <hr></hr>
