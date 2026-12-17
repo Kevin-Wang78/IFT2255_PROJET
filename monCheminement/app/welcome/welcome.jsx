@@ -3,31 +3,9 @@ import ReleveNotes from "./ReleveNotes";
 import { useNavigate } from "react-router";
 
 export function Welcome() {
-  const apiUrl = import.meta.env.VITE_BASE_URL;
-  const [selection, setSelection] = useState("");
-  const [programs, setPrograms] = useState([]);
-  const navigate = useNavigate();
-
-    useEffect(()=> {
-      const fetchProgrames = async () => {
-        const res = await fetch(
-          apiUrl + "/planification/programs"
-        )
-        if (res.ok) {
-          const returnData = await res.json();
-          console.log(returnData.length);
-          if (returnData.success){
-            const progs = returnData.data;
-            progs.sort((a, b) => a.id.localeCompare(b.id));
-            setPrograms(progs);
-          }
-        } else {
-          setPrograms([]);
-        }
-      }
-      fetchProgrames();
-    }, []);
   
+  const [selection, setSelection] = useState("");
+  const navigate = useNavigate();
 
   return (
     <>
@@ -75,22 +53,14 @@ export function Welcome() {
 
 
 
-            <hr></hr>
-            <p>A TRANSFERER</p>
-            <div>
-              <select>
-                <option className="text-center">Choisir votre programme</option>
-                {programs && programs.map(program => (
-                  <option key={program.id} value={program.id}>{ program.id + " - " + program.description}</option>
-                ))}
-              </select>
-            </div>
+
 
             <button onClick={() => setSelection(selection === "anneeAdmission" ? "" : "anneeAdmission")}>
               Année d'admission
             </button>
 
-            <hr></hr>
+
+
 
 
 

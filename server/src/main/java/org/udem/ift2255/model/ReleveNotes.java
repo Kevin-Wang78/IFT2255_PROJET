@@ -2,11 +2,15 @@ package org.udem.ift2255.model;
 
 import java.util.HashMap;
 import java.util.Set;
+import org.udem.ift2255.DTO.ProfileDTO;
+import java.util.ArrayList;
 
 /**
  * Classe  qui represente le releve de notes de l'utilisateur
  */
 public class ReleveNotes {
+    private String nomPrincipal;
+    private String nomFamille;
     /** l'identifiant de l'etudiant */
     private String id;
     /** programme de l'etudiant  */
@@ -16,7 +20,7 @@ public class ReleveNotes {
      * Cles : cours
      * Valeurs : note obtenues des cours
      */
-    private HashMap<Cours, Float> coursReussis;
+    private HashMap<Cours, String> coursReussis;
     /** total des credits reussis par l'etudiant */
     private int credits;
     /** moyenne cumulative de l'etudiant */
@@ -27,6 +31,8 @@ public class ReleveNotes {
 
     /**
      * Constructeur d'un releve de notes
+     * @param nomPrincipal
+     * @param nomFamille
      * @param id identifiant
      * @param programme programme
      * @param coursSuivis liste des cours suivis
@@ -34,7 +40,9 @@ public class ReleveNotes {
      * @param credits nombre de credits total
      * @param gpa gpa
      */
-    public ReleveNotes(String id, String programme, Cours[] coursSuivis, Float[] noteObtenues, int credits, float gpa){
+    public ReleveNotes(String nomPrincipal, String nomFamille, String id, String programme, Cours[] coursSuivis, String[] noteObtenues, int credits, float gpa){
+        this.nomPrincipal = nomPrincipal;
+        this.nomFamille = nomFamille;
         this.id = id;
         this.programme = programme;
         this.coursReussis = buildMap(coursSuivis, noteObtenues);
@@ -48,17 +56,25 @@ public class ReleveNotes {
      * @param noteObtenues liste des notes obtenues respectives
      * @return hashmap des cours reussis
      */
-    private HashMap<Cours, Float> buildMap(Cours[] coursSuivis, Float[] noteObtenues){
+    private HashMap<Cours, String> buildMap(Cours[] coursSuivis, String[] noteObtenues){
         if (coursSuivis.length != noteObtenues.length) {
             System.err.println("Erreur dans la construction de releve de notes : mauvais format de cles et valeurs");
             return null;
         }
 
-        HashMap<Cours, Float> tempMap = new HashMap<Cours, Float>();
+        if (coursSuivis.length == 0) {
+            System.err.println("Liste de cours suivis est vide");
+        }
+
+        if (noteObtenues.length == 0) {
+            System.err.println("Liste des notes obtenues est vide");
+        }
+
+        HashMap<Cours, String> tempMap = new HashMap<Cours, String>();
 
         //construction du hashmap en empechant les duplications
         for (int i=0 ; i<coursSuivis.length ; i++){
-            if (!coursReussis.containsKey(coursSuivis[i])){
+            if (!tempMap.containsKey(coursSuivis[i])){
                 tempMap.put(coursSuivis[i], noteObtenues[i]);
             }
         }
@@ -80,7 +96,7 @@ public class ReleveNotes {
      * @param cours cours a verifier
      * @return la note obtenue du cours
      */
-    public float getNote(Cours cours){
+    public String getNote(Cours cours){
         if (this.coursReussis.isEmpty() || !contains(cours)){
             System.err.println("Le cours n'est pas dans le releve de notes");
         }
@@ -102,8 +118,8 @@ public class ReleveNotes {
     public int getCreditsTotal(){
         int creditsTotal = 0;
 
-        for (Float values : coursReussis.values()){
-            creditsTotal += values;
+        for (Cours cours : getCours()){
+            creditsTotal += cours.getCredit();
         }
         
         return creditsTotal;
@@ -113,7 +129,8 @@ public class ReleveNotes {
      * Permet d'afficher le contenu du releve de notes
      */
     public void afficher(){
-        System.out.println("Id : " + this.id + ", Programme : " + this.programme + 
+        System.out.println("Prénom : " + this.nomPrincipal + "Nom : "+this.nomFamille + 
+                            "Id : " + this.id + ", Programme : " + this.programme + 
                             ", Crédits cumulés : " + this.credits + ", GPA : " + this.gpa);
         coursReussis.forEach ( (k, v) -> { System.out.print("[" + k + ", " + v + "]");} );
     }
@@ -144,5 +161,52 @@ public class ReleveNotes {
         }
         System.err.println("Lettre inconnue dans releve de notes, conversion litterale en numerique");
         return Float.MIN_VALUE;
+    }
+
+    public static ReleveNotes createProfile(String nomPrincipal, String nomFamille, String id, String programme, Cours[] coursSuivis, String[] noteObtenues, int credits, float gpa) {
+        System.out.println("Dans releve de notes creation, nom principal: "+nomPrincipal);
+        System.out.println("Dans releve de notes creation, nom de famille: "+nomFamille);
+        return new ReleveNotes(nomPrincipal, nomFamille, id, programme, coursSuivis, noteObtenues, credits, gpa);
+    }
+
+    public static ReleveNotes createProfile(String nomPrincipal, String nomFamille, String id, String programme, ArrayList<Cours> coursSuivis, ArrayList<String> noteObtenues, float gpa) {
+        if (coursSuivis.size() != noteObtenues.size()){
+            System.err.println("Mauvais format pour releve de notes");
+        }
+
+        Cours[] cours = new Cours[coursSuivis.size()];
+        String[] notes = new String[noteObtenues.size()];
+        int credits = 0;
+
+        for (int i=0 ; i<coursSuivis.size() ; i++){
+            cours[i] = coursSuivis.get(i);
+            notes[i] = noteObtenues.get(i);
+            credits += coursSuivis.get(i).getCredit();
+        }
+
+        return createProfile(nomPrincipal, nomFamille, id, programme, cours, notes, credits, gpa);
+    }
+
+
+    public String getNomPrincipal() {
+        return nomPrincipal;
+    }
+
+    public String getNomFamille() {
+        return nomFamille;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getProgramme() {
+        return programme;
+    }
+
+
+
+    public float getGpa() {
+        return gpa;
     }
 }

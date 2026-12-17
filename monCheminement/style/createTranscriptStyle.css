@@ -13,7 +13,7 @@ form section {
 form section input {
     border : 2px solid black;
     background-color: white;
-
+    color : black;
     margin : 10px;
 }
 
@@ -28,11 +28,8 @@ form section input {
 
 .gridInfosPerso {
     display: grid;
-    grid-template-columns: auto auto;
+    grid-template-columns: 50% 50%;
     grid-template-rows : auto auto auto auto;
-    /* grid-template-areas:
-        "nomPrincipal" "nomFamille"
-        "matricule" "programme"; */
 }
 
 
@@ -90,4 +87,109 @@ form section input {
 
 .infosSoumettre {
     background-color : lightcoral;
+}
+
+.programList {
+    border : 4px solid lightblue;
+    margin: 0px;
+    padding : 0px;
+    height : 100%;
+    background-color : lightblue;
+    color : black;
+}
+
+.headerButtonSingle {
+    background-color: seagreen;
+    width : 60%;
+    height : 50%;
+
+    border: 2px solid darkolivegreen;
+    border-radius: 1.1em;
+    align-self : center;
+    font-size : 1.5em;
+}
+
+.headerButton {
+    background-color: seagreen;
+    width: 80%;
+    height: 50%;
+
+    border: 2px solid darkolivegreen;
+    border-radius: 1.1em;
+    align-self: center;
+    font-size: 1.5em;
+}
+
+.headerGrid {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    grid-template-rows: auto;
+}
+
+.headerButtonGrid {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto;
+}
+
+.headerButton:hover {
+    background-color: darkseagreen;
+}
+
+.headerButton:active {
+    background-color: whitesmoke;
+}
+
+.optionSelector {
+    background-color: magenta;
+    border: 2px solid lightblue;
+    color:black;
+    height : 40px;
+}
+
+.viewInfosPerso {
+    /* background-color : red; */
+    color : black;
+    font-size : 1.65em;
+}
+
+.transcriptContainer {
+    margin: 50px 50px;
+    padding:  2%;
+    background-color: blueviolet;
+    border: 5px solid black;
+    border-radius: 1.2em;
+}
+
+.viewCours {
+    background-color: blueviolet;
+    padding: 50px;
+}
+.viewInfosCours {
+    display: grid;
+    grid-template-columns: 50% 50%;
+    grid-template-rows: auto;
+}
+
+.viewInfosCours p {
+    
+    font-size : 1.5em;
+    color:black;
+}
+
+.viewTop {
+    padding: 50px;
+}
+
+.viewBottom {
+    padding : 50px;
+}
+
+.transcriptContinueButton {
+    font-size : 1.5em;
+
+    margin: 50px 50px;
+    padding:  2%;
+    border: 5px solid ;
+    border-radius: 1.2em;
 }

@@ -24,4 +24,30 @@ public class Cours {
         this.heuresMoyennes = heuresMoyennes;
         this.commentaires = commentaires;
     }
+
+    //Cours simplifie pour releve de notes
+    public Cours(String code, String nom, int credits){
+        this.code = code;
+        this.nom = nom;
+        this.credits = credits;
+
+        this.description = "";
+        this.prealables = null;
+        this.difficulteMoyenne = 0.0f;
+        this.heuresMoyennes = 0.0f;
+        this.commentaires = null;
+    }
+
+    public int getCredit(){
+        return this.credits;
+    }
+
+    public String getCode() {
+        return this.code;
+    }
+
+    public String getNom() {
+        return this.nom;
+    }
+
 }

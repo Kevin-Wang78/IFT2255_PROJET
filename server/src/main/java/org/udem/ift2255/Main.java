@@ -68,7 +68,10 @@ public class Main {
 
             config.routes.apiBuilder(() -> {
                 path("/user", () -> {
-                    // add methods
+                    path("/addTranscript", () -> {
+                        post(utilisateurController::addTranscript);
+                    });
+                    
                 });
             });
 
