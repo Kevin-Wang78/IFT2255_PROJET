@@ -230,6 +230,7 @@ export default function AddTranscript() {
             navigate("/dashboard/rateCourse");
         } catch(e) {setErreur(e.message);}
         finally {verrou.current=false;setBusy(false);}
+    }
 
 
 // -----------------------------REACT COMPONENT-------------------------------
@@ -258,8 +259,8 @@ export default function AddTranscript() {
                     </header>
 
                     <main>
-                        {/* <form onSubmit={soumettreReleve}> */}
-                        <form onSubmit={handleSubmit}>
+                        <form onSubmit={soumettreReleve}>
+                        {/* <form onSubmit={handleSubmit}> */}
                             {!ajout &&
                             <section className="infosPerso">
                                 <h2>Informations personnelles</h2>
@@ -469,7 +470,6 @@ export default function AddTranscript() {
         </>
     );
 };
-}
 
     // return <div id="container"><div id="wrapper" className="transcript-catalogue">
     //     <header className="welcomeHeader"><h1>{ajout?"Ajouter des cours suivis":"Relevé de notes"}</h1></header>
