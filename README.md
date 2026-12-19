@@ -51,7 +51,7 @@ Le prototype est actuellement en cours de développement. Les instructions d'ins
 Notre projet utilise les variables d'environnement ci-dessous pour configurer les chemins et les adresses des différents serveurs sur différents fichiers.
 
 | Variable         | Description                                                   |
-|----------------------------------------------------------------------------------|
+|------------------|---------------------------------------------------------------|
 | DATA_PATH        | Définit le chemin vers la base de données SQLite (ift2255.db) |
 | VITE_API_BASE_URL| Définit l'adresse de l'API distante                           |
 | VITE_BASE_URL    | Définit l'adresse du serveur back-end                         |
