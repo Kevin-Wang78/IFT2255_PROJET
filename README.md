@@ -25,6 +25,7 @@ Mon cheminement est une plateforme personnalisée qui planifie les études. En e
 
 * Java 25
 * Spring Boot
+* Javalin
 
 ### Frontend
 
@@ -32,12 +33,28 @@ Mon cheminement est une plateforme personnalisée qui planifie les études. En e
 * React
 * CSS3
 * HTML5
+
+### Base de données
+
+* SQLite
    
 ---
 
 ## Installation
 
 Le prototype est actuellement en cours de développement. Les instructions d'installation et de lancement seront ajoutées dans une prochaine version du projet, lorsque le prototype sera disponible.
+
+---
+
+## Variables d'environnement
+
+Notre projet utilise les variables d'environnement ci-dessous pour configurer les chemins et les adresses des différents serveurs sur différents fichiers.
+
+| Variable         | Description                                                   |
+|------------------|---------------------------------------------------------------|
+| DATA_PATH        | Définit le chemin vers la base de données SQLite (ift2255.db) |
+| VITE_API_BASE_URL| Définit l'adresse de l'API distante                           |
+| VITE_BASE_URL    | Définit l'adresse du serveur back-end                         |
 
 ---
 
@@ -51,16 +68,27 @@ Le prototype est actuellement en cours de développement. Les instructions d'ins
 
 ---
 
+## Cas d'utilisation implantés 
+
+* Chercher un cours et voir son détail
+* Ajouter un cours à une session 
+* Importer un relevé de notes
+* Évaluer la difficulté d'un cours avec des commentaires
+* Configurer son profil académique 
+* Retirer un cours d'une session
+
+---
+
+## Diagrammes de séquence 
+
+Les diagrammes de séquence réalisés à l'aide de l'application de dessin de graphiques draw.io se trouvent dans les liens suivants :
+* https://app.diagrams.net/#G1ckXSyt_VhtyMhBzMY8i7CDaklc7dWJsq#%7B%22pageId%22%3A%22ZGg_aO-vlzGxgueuIKAO%22%7D
+* https://app.diagrams.net/#G1f2c5ZfjswK840-lxKCLN90lssi__NJQb#%7B%22pageId%22%3A%22XTQJ9ZXplDrcqsMrMXT9%22%7D
+* https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%22ybvR2RksyO1B8MFdV8N_%22%7D
+
+---
+
 ## État d'avancement
-
-
-### Fonctionnel
-
-* Seulement la première page du système fonctionne partiellement.
-
-### Simulé
-
-* Les interfaces et les principaux parcours de l'application sont présentés sous forme de maquettes dans le rapport afin de démontrer les choix de conception.
 
 ### À faire
 * Implémenter le frontend.
