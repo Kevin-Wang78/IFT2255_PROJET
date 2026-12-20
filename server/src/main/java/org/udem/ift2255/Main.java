@@ -70,6 +70,9 @@ public class Main {
                     path("/session/generate", () -> {
                         get(planificationController::generateSession);
                     });
+                    path("/schedules", () -> {
+                        post(planificationController::getScheduleList);
+                    });
                 });
             });
 

@@ -25,3 +25,43 @@
 .btn-primary:hover {
     @apply bg-blue-700;
 }
+
+.dropdown-border {
+    @apply border border-gray-300;
+}
+
+.dropdown-option {
+    @apply py-2 px-4 hover:bg-gray-100 cursor-pointer h-8 w-full;
+}
+.dropdown-option:hover {
+    @apply bg-gray-100;
+}
+
+.modal {
+    @apply flex justify-center items-center fixed z-50 left-0 top-0 w-full h-full bg-gray-900 opacity-50;
+}
+.modal-content {
+    @apply bg-neutral-900 p-4 max-h-lvh w-4/5 overflow-y-auto rounded-2xl;
+}
+.close {
+    @apply text-gray-600 float-right font-bold text-2xl cursor-pointer;
+}
+.close:hover {
+    @apply text-gray-900;
+}
+
+.message-box {
+    @apply flex flex-row items-center justify-center gap-2 rounded-lg p-2 h-10 w-4/5;
+}
+.error-message {
+    @apply bg-red-200 text-red-500;
+}
+.info-message {
+    @apply bg-blue-200 text-blue-700;
+}
+.error-color {
+    @apply text-red-500;
+}
+.info-color {
+    @apply text-blue-700;
+}

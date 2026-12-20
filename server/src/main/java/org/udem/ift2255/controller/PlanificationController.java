@@ -2,13 +2,16 @@ package org.udem.ift2255.controller;
 
 import io.javalin.http.Context;
 import org.jetbrains.annotations.NotNull;
+import org.udem.ift2255.DTO.GroupeCoursDTO;
 import org.udem.ift2255.DTO.ProgramBaseDTO;
+import org.udem.ift2255.DTO.QuerySessionCoursDTO;
 import org.udem.ift2255.DTO.SessionDTO;
 import org.udem.ift2255.model.GroupeCours;
 import org.udem.ift2255.service.PlanificationService;
 import org.udem.ift2255.utils.ResultResponse;
 import org.udem.ift2255.utils.Semester;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class PlanificationController {
@@ -33,20 +36,28 @@ public class PlanificationController {
 
     }
 
-    public final void getScheduleList(Context ctx, String[] cours, String session) {
-        List<GroupeCours> returnList = planificationService.getScheduleList(cours, session);
-        ResultResponse<List<GroupeCours>> result = new ResultResponse<>();
-
-        if (!returnList.isEmpty()) {
+    public final void getScheduleList(Context ctx) {
+        ResultResponse<List<GroupeCoursDTO>> result = new ResultResponse<>();
+        try {
+            QuerySessionCoursDTO reqCours = ctx.bodyAsClass(QuerySessionCoursDTO.class);
+            if (reqCours == null
+                    || reqCours.session() == null || reqCours.session().trim().isEmpty()
+                    || reqCours.cours() == null || reqCours.cours().isEmpty()) {
+                throw new IllegalArgumentException("La liste de cours ne peut pas être vide.");
+            }
+            List<GroupeCoursDTO> returnList = planificationService.getScheduleList(reqCours.cours(), reqCours.session());
             result.setSuccess(true);
             result.setData(returnList);
             ctx.json(result);
             ctx.status(200);
-        } else {
+        } catch (IllegalArgumentException e) {
             result.setSuccess(false);
-            result.setMessage("Schedules not found");
-            ctx.json(result);
-            ctx.status(404);
+            result.setMessage("Erreur de validation : " + e.getMessage());
+            ctx.status(400).json(result);
+        } catch (Exception e) {
+            result.setSuccess(false);
+            result.setMessage("Erreur interne du serveur : " + e.getMessage());
+            ctx.status(500).json(result);
         }
     }
 
@@ -95,4 +106,5 @@ public class PlanificationController {
             ctx.status(400);
         }
     }
+
 }
