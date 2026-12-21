@@ -49,5 +49,11 @@ input:focus {
 }
 .action-icon-button:hover {
     @apply cursor-pointer bg-gray-100;
+}
 
+.my-planification-card {
+    @apply flex flex-col items-center justify-center w-full h-full gap-2 p-2 border-2 border-gray-100 rounded-lg;
+}
+.my-planification-card:hover {
+    @apply bg-gray-100;
 }

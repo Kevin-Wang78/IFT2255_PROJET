@@ -91,6 +91,10 @@ public class PlanificationService {
 //        url += "&semester=" + session;
 
         List<CoursEvalue> evaluatedCourses = commentaireService.getCommentList(programCourses);
+//        IO.println("Cours évalués pour le programme " + programId + ":");
+//        evaluatedCourses.forEach(c -> {
+//            IO.println("Cours évalué : " + c.getCours() + ", difficulté = " + c.getDifficulteMoyenne() + ", heures consacrées = " + c.getHeuresConsacresMoyenne());
+//        });
 
         try {
             HttpClient client = HttpClient.newHttpClient();
@@ -223,8 +227,10 @@ public class PlanificationService {
                                 Double sacrificeHours = null;
                                 CoursEvalue coursEvalue = evaluatedCourses.stream().filter(c -> c.getCours().equals(courseId)).findFirst().orElse(null);
                                 if (coursEvalue != null) {
+                                    IO.println("Cours évalué trouvé pour " + courseId + ": difficulté = " + coursEvalue.getDifficulteMoyenne() + ", heures consacrées = " + coursEvalue.getHeuresConsacresMoyenne());
                                     difficulty = Math.round(coursEvalue.getDifficulteMoyenne() * 10.0) / 10.0;
                                     sacrificeHours = Math.round(coursEvalue.getHeuresConsacresMoyenne() * 10.0) / 10.0;
+                                    IO.println("Valeurs arrondies pour " + courseId + ": difficulté = " + difficulty + ", heures consacrées = " + sacrificeHours);
                                 }
 
                                 seanceList.sort((s1, s2) -> s1.getDateDebut().compareTo(s2.getDateDebut()));
@@ -234,6 +240,10 @@ public class PlanificationService {
                     });
                 }
             });//courses
+            // check difficulty and sacrificeHours values for debugging
+//            groupeCoursList.forEach(g -> {
+//                IO.println("GroupeCours: " + g.getId() + ", difficulté = " + g.getDifficulty() + ", heures consacrées = " + g.getSacrificeHours());
+//            });
             return groupeCoursList.stream().map(GroupeCoursDTO::fromEntity).toList();
         } catch (Exception e){
             IO.println("Erreur lors de la récupération des horaires : " + e.getMessage());

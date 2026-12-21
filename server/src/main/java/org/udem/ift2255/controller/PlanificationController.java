@@ -52,6 +52,7 @@ public class PlanificationController {
                 throw new IllegalArgumentException("Invalid request body: session, cours, and programId are required.");
             }
             List<GroupeCoursDTO> returnList = planificationService.getScheduleList(reqCours.cours(), reqCours.session(), reqCours.programId());
+
             result.setSuccess(true);
             result.setData(returnList);
             ctx.json(result);
