@@ -259,8 +259,8 @@ export default function AddTranscript() {
                     </header>
 
                     <main>
-                        <form onSubmit={soumettreReleve}>
-                        {/* <form onSubmit={handleSubmit}> */}
+                        {/* <form onSubmit={soumettreReleve}> */}
+                        <form onSubmit={handleSubmit}>
                             {!ajout &&
                             <section className="infosPerso">
                                 <h2>Informations personnelles</h2>
@@ -288,8 +288,8 @@ export default function AddTranscript() {
                             <section className="infosCours">
                                 <h2>Informations sur les cours</h2>
 
-                                {ajout && <p>{existant.length} cours déjà dans le relevé.</p>}
-                                {!ajout && existant.length>0 && <p>Relevé récupéré. Les cours déjà enregistrés seront revérifiés avant la sauvegarde.</p>}
+                                {/* {ajout && <p>{existant.length} cours déjà dans le relevé.</p>} */}
+                                {/* {!ajout && existant.length>0 && <p>Relevé récupéré. Les cours déjà enregistrés seront revérifiés avant la sauvegarde.</p>} */}
                                 {ajout && restaurerLignesReleve(existant).some(c=>!c.verifie) && 
                                 <p className="transcript-erreur">Votre ancien relevé doit être complété. 
                                     <button type="button" disabled={busy} onClick={()=>navigate("/profile/addTranscript")}>
@@ -332,14 +332,14 @@ export default function AddTranscript() {
                                                     disabled={busy}
                                                     onChange={(e) => {
                                                         modifierCours(index, "codeCours", e);
-                                                        changer(c.id,{code:e.target.value,nom:"",credits:"",verifie:false,erreur:""})
+                                                        // changer(c.id,{code:e.target.value,nom:"",credits:"",verifie:false,erreur:""})
                                                     }}
                                                     placeholder="IFT2255"
                                                 />
 
-                                                <button type="button" 
-                                                        disabled={busy||!c.code.trim()} 
-                                                        onClick={()=>verifier(c)}>Vérifier</button>
+                                                {/* <button type="button" 
+                                                        // disabled={busy||!c.code.trim()} 
+                                                        onClick={()=>verifier(c)}>Vérifier</button> */}
                                                 </div>
                                                 
 
@@ -352,14 +352,14 @@ export default function AddTranscript() {
                                                         name={`note-${index}`}
                                                         required 
                                                         value={c.note} 
-                                                        disabled={busy||!c.verifie}
+                                                        // disabled={busy||!c.verifie}
                                                         onChange={(e) => {
                                                                 modifierCours(index, "note", e);
-                                                                changer(c.id,{resultat:e.target.value})
+                                                                // changer(c.id,{resultat:e.target.value})
                                                             }}>
                                                     <option value="">Choisir une note</option>
-                                                    {notes.map(n=><option key={n}>{n}</option>)}
-                                                    {/* <option value="A+">A+</option>
+                                                    {/* {notes.map(n=><option key={n} value={c.note}>{n}</option>)} */}
+                                                    <option value="A+">A+</option>
                                                     <option value="A">A</option>   
                                                     <option value="A-">A-</option>
                                                     <option value="B+">B+</option>
@@ -371,7 +371,7 @@ export default function AddTranscript() {
                                                     <option value="D+">D+</option>
                                                     <option value="D">D</option>
                                                     <option value="E">E</option>
-                                                    <option value="F">F</option> */}
+                                                    <option value="F">F</option>
                                                 </select>
 
                                                 <label htmlFor={`credit-${index}`}>
@@ -390,18 +390,19 @@ export default function AddTranscript() {
                                                     onChange={(e) => modifierCours(index, "credit", e)}
                                                 />
 
-                                                {c.erreur && <p className="transcript-erreur" role="alert">{c.erreur}</p>}
-                                                {c.verifie && <p className="transcript-valide" role="status">Cours trouvé dans la banque.</p>}
+                                                {/* {c.erreur && <p className="transcript-erreur" role="alert">{c.erreur}</p>} */}
+                                                {/* {c.verifie && <p className="transcript-valide" role="status">Cours trouvé dans la banque.</p>} */}
 
                                             </section>
 
                                             <button id="supprimer" 
                                                     className="supprimer" 
                                                     type ="button" 
-                                                    disabled={busy}
+                                                    // disabled={busy}
                                                     onClick={() => {
                                                         supprimerCours(index);
-                                                        setCours(old=>old.filter(x=>x.id!==c.id))}}>
+                                                        // setCours(old=>old.filter(x=>x.id!==c.id))
+                                                        }}>
                                                 <img src={poubelle} alt="Retirer ce cours"/>
                                             </button>
                                         </section>
@@ -414,9 +415,10 @@ export default function AddTranscript() {
                                             onClick={()=>{
                                                 ajouterCours();
                                                 const id=prochainId.current++;
-                                                setCours(old=>[...old,vide(id)]);
+                                                // setCours(old=>[...old,vide(id)]);
                                             }}
-                                            disabled={busy||cours.some(c=>!c.verifie||!c.resultat)}>
+                                            // disabled={busy||cours.some(c=>!c.verifie||!c.resultat)}
+                                            >
                                         + Ajouter un cours
                                     </button>
                                 </section>
@@ -444,15 +446,13 @@ export default function AddTranscript() {
                             {busy && <p role="status">Vérification du catalogue…</p>}
 
                             <section className="infosSoumettre">
-                                <button id="bouton-dashboard"
-                                        type="submit"
-                                        disabled={!charge
-                                                    ||busy
-                                                    ||cours.some(c=>!c.verifie
-                                                    ||!c.resultat)
-                                                    ||(ajout&&(!cours.length||restaurerLignesReleve(existant).some(c=>!c.verifie)))}>
-                                    Continuer
-                                </button>
+                                <button
+            id="bouton-dashboard"
+            type="button"
+            onClick={() => navigate("/dashboard")}
+        >
+            Continuer
+        </button>
                             
                                 {ajout && 
                                 <button className="transcript-retour" 

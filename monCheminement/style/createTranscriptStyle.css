@@ -193,3 +193,7 @@ form section input {
     border: 5px solid ;
     border-radius: 1.2em;
 }
+
+.fullHeight {
+    min-height: vh;
+}

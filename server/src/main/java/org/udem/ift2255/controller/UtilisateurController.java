@@ -70,4 +70,19 @@ public class UtilisateurController {
         }
     }
 
+    public final void getTranscript(Context ctx) {
+        ReleveNotes releve = ReleveNotes.getInstance();
+        ResultResponse<ReleveNotes> result = new ResultResponse<>();
+
+        if (!(releve == null)){
+            result.setSuccess(true);
+            result.setData(releve);
+            ctx.json(result);
+            ctx.status(200);
+        } else {
+            //ne veut que dire qu'il n'y a pas d'instance de releve cree.
+            // result.setSuccess(false);
+            ctx.json(result);
+        }
+    }
 }

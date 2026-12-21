@@ -82,6 +82,9 @@ public class Main {
                     path("/addTranscript", () -> {
                         post(utilisateurController::addTranscript);
                     });
+                    path("/getTranscript", () -> {
+                        get(utilisateurController::getTranscript);
+                    });
                     
                 });
             });
