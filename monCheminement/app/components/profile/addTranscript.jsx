@@ -446,16 +446,13 @@ export default function AddTranscript() {
                             {busy && <p role="status">Vérification du catalogue…</p>}
 
                             <section className="infosSoumettre">
-                                <button id="bouton-dashboard"
-                                        type="submit"
-                                        // disabled={!charge
-                                        //             ||busy
-                                        //             ||cours.some(c=>!c.verifie
-                                        //             ||!c.resultat)
-                                        //             ||(ajout&&(!cours.length||restaurerLignesReleve(existant).some(c=>!c.verifie)))}
-                                                    >
-                                    Continuer
-                                </button>
+                                <button
+            id="bouton-dashboard"
+            type="button"
+            onClick={() => navigate("/dashboard")}
+        >
+            Continuer
+        </button>
                             
                                 {ajout && 
                                 <button className="transcript-retour" 
