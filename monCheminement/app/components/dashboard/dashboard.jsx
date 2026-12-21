@@ -18,7 +18,7 @@ function Dashboard() {
                             <li id="evaluation-bouton"><button onClick={() => navigate("/dashboard/rateCourse")}>Évaluer un cours</button></li>
                             <li id="restaurer-bouton">Restaurer</li>
                             <li id="exporter-bouton">Exporter</li>
-                            <li id="configurer-bouton">Configurer</li>
+                            <li id="configurer-bouton"><button onClick={() => navigate("/profile/viewTranscript")}>Configurer</button></li>
                             <li id="fr-en-bouton">FR/EN</li>
                     </ul>
                 </nav>

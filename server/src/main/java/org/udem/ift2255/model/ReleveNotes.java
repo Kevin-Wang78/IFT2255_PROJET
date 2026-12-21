@@ -9,6 +9,8 @@ import java.util.ArrayList;
  * Classe  qui represente le releve de notes de l'utilisateur
  */
 public class ReleveNotes {
+    private static ReleveNotes instance;
+
     private String nomPrincipal;
     private String nomFamille;
     /** l'identifiant de l'etudiant */
@@ -28,6 +30,34 @@ public class ReleveNotes {
     
     private float[] tableauPoints = {0.0f, 0.5f, 1.0f, 1.3f, 1.7f, 2.0f, 2.3f, 2.7f, 3.0f, 3.3f, 3.7f, 4.0f, 4.3f};
     private String[] tableauNotes = {"F", "E", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"};
+
+    public static ReleveNotes getInstance() {
+        if (instance == null) {
+            instance = new ReleveNotes();
+        }
+        System.out.println("they called me ");
+        return instance;
+    }
+
+    public ReleveNotes(){
+        this.nomPrincipal = "";
+        this.nomFamille = "";
+        this.id = "";
+        this.programme = "";
+        this.coursReussis = null;
+        this.credits = 0;
+        this.gpa = 0;
+    }
+
+    public static void createInstance(ReleveNotes releve){
+        if (instance != null) {
+            System.out.print("changing releve de notes...");
+        }
+        
+        instance = releve;
+        System.out.println("INSTANCE CREATED:");
+        instance.afficher();
+    }
 
     /**
      * Constructeur d'un releve de notes
@@ -107,7 +137,7 @@ public class ReleveNotes {
      * Retourne un set des cours reussis
      * @return set des cours reussis
      */
-    public Set<Cours> getCours(){
+    public Set<Cours> getCoursSet(){
         return coursReussis.keySet();
     }
 
@@ -118,7 +148,7 @@ public class ReleveNotes {
     public int getCreditsTotal(){
         int creditsTotal = 0;
 
-        for (Cours cours : getCours()){
+        for (Cours cours : getCoursSet()){
             creditsTotal += cours.getCredit();
         }
         
@@ -129,7 +159,7 @@ public class ReleveNotes {
      * Permet d'afficher le contenu du releve de notes
      */
     public void afficher(){
-        System.out.println("Prénom : " + this.nomPrincipal + "Nom : "+this.nomFamille + 
+        System.out.println("Prénom : " + this.nomPrincipal + ", Nom : "+this.nomFamille + 
                             "Id : " + this.id + ", Programme : " + this.programme + 
                             ", Crédits cumulés : " + this.credits + ", GPA : " + this.gpa);
         coursReussis.forEach ( (k, v) -> { System.out.print("[" + k + ", " + v + "]");} );
@@ -164,8 +194,6 @@ public class ReleveNotes {
     }
 
     public static ReleveNotes createProfile(String nomPrincipal, String nomFamille, String id, String programme, Cours[] coursSuivis, String[] noteObtenues, int credits, float gpa) {
-        System.out.println("Dans releve de notes creation, nom principal: "+nomPrincipal);
-        System.out.println("Dans releve de notes creation, nom de famille: "+nomFamille);
         return new ReleveNotes(nomPrincipal, nomFamille, id, programme, coursSuivis, noteObtenues, credits, gpa);
     }
 
@@ -204,7 +232,32 @@ public class ReleveNotes {
         return programme;
     }
 
+    public ArrayList<Cours> getCours() {
+        if (instance == null){
+            System.err.println("releve de notes introuvable, aucun cours");
+            return null;
+        }
 
+        ArrayList<Cours> liste = new ArrayList<>();
+        for (Cours c : instance.getCoursSet()){
+            liste.add(c);
+        }
+
+        return liste;
+    }
+
+    public ArrayList<String> getNotes(){
+        if (instance == null){
+            System.err.println("releve notes introuvable, aucune notes");
+            return null;
+        }
+        
+        ArrayList<String> liste = new ArrayList<>();
+        for (Cours c : instance.getCoursSet()){
+            liste.add(getNote(c));
+        }
+        return liste;
+    }
 
     public float getGpa() {
         return gpa;

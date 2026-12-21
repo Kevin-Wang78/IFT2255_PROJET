@@ -7,16 +7,37 @@ export default function viewTranscript() {
     const state = useLocation().state;
     const navigate = useNavigate();
 
-    const [backValue, setBackValue] = useState(false);
-    
-    useEffect( () => {
-        //gets sent back here
-        if (backValue) {
-            navigate("/");
-        } else {
-            setBackValue(false);
-        }
-    }, backValue);
+    const apiUrl = import.meta.env.VITE_BASE_URL;
+
+    const [releve, setReleve] = useState("");
+    const [releveExiste, setReleveExiste] = useState(false);
+
+    useEffect ( () => {
+        const fetchReleve = async () => {
+            try {
+                const res = await fetch(
+                    apiUrl + "/user/getTranscript"
+                );
+
+                if (!res.ok){
+                    setReleve(null);
+                    console.log("releve existe : " + releveExiste);
+                } else {
+                    setReleveExiste(true);
+                }
+                
+                const returnData = await res.json();
+                // console.log("viewTranscript :", returnData);
+
+                const releveData = returnData.data;
+                setReleve(releveData);
+
+            } catch (err) {
+                console.error("fetch failed: ", err);
+            }
+        };
+        fetchReleve();
+    }, []);
 
 
     function downloadTranscript(p) {
@@ -25,22 +46,39 @@ export default function viewTranscript() {
 
 
     
-    if (!state?.profile && !backValue) {
-        //opened with no data, sends user back to addTranscript
-        //backValue is used to prevent infinite loop in useEffect
-        // console.log('sent back');
-        setBackValue(true);
-        return null;
+    if (!releve) {
+        //opened with no data, sends user back to main menu
+        console.log("it gave me this one, releve doesnt exist");
+        return (
+            <>
+                <div id="container">
+                    <div id="wrapper">
+                        <header className="welcomeHeader headerGrid">
+                            <button className="headerButtonSingle" type="button" onClick ={() => navigate(-1)}> Retour</button>
+                            <h1 className=""> Relevé de notes </h1>
+                                {/* <div>
+                                    <button className="headerButtonSingle" type="button" onClick = {() => navigate("/profile/addTranscript")}> Modifier</button>
+                                    <button className="headerButtonSingle" type="button" onClick = {() => downloadTranscript(profile)}> Télécharger</button>
+                                </div> */}
+                            <div></div>
+                        </header>
+
+                        <main className="fullHeight viewInfosPerso">
+                            
+                            <p>Pas de relevé de notes enregistré.</p>
+                            <p>Veuillez en créer un ou en importer un.</p>
+                            <button className="headerButtonSingle" type="button" onClick = {() => navigate("/")}>Main menu</button>
+                        </main>
+                    </div>
+                </div>
+            </>
+        )
+
     } else {
 
-
-
-
         try {
-        const profile = state?.profile;
-        console.log ("here: ",profile);
-
-
+        // console.log ("profile is: ",releve);
+        
 
         return (
             <>
@@ -50,7 +88,10 @@ export default function viewTranscript() {
                         <header className="welcomeHeader headerGrid">
                             <button className="headerButtonSingle" type="button" onClick ={() => navigate("/")}> Retour</button>
                             <h1 className=""> Relevé de notes </h1>
-                            <button className="headerButtonSingle" type="button" onClick = {() => downloadTranscript(profile)}> Télécharger</button>
+                            <div className="headerButtonGrid">
+                                <button className="headerButtonSingle" type="button" onClick = {() => navigate("/profile/addTranscript")}> Modifier</button>
+                                <button className="headerButtonSingle" type="button" onClick = {() => downloadTranscript(profile)}> Télécharger</button>
+                            </div>
                         </header>
 
                         <main>
@@ -59,11 +100,11 @@ export default function viewTranscript() {
                                     <h2>Informations personnelles</h2>
 
                                     <section className="gridInfosPerso viewInfosPerso">
-                                        <p>Prénom : </p><p>{profile.nomPrincipal}</p>
-                                        <p>Nom de famille : </p><p>{profile.nomFamille}</p>
-                                        <p>Matricule : </p><p>{profile.id}</p>
-                                        <p>Programme : </p><p>{profile.programme}</p>
-                                        <p>GPA : </p><p>{profile.gpa}</p>
+                                        <p>Prénom : </p><p>{releve.nomPrincipal}</p>
+                                        <p>Nom de famille : </p><p>{releve.nomFamille}</p>
+                                        <p>Matricule : </p><p>{releve.id}</p>
+                                        <p>Programme : </p><p>{releve.programme}</p>
+                                        <p>GPA : </p><p>{releve.gpa}</p>
                                     </section>      
                                 </div>
                                   
@@ -71,7 +112,8 @@ export default function viewTranscript() {
 
                                     <h2>Informations sur les cours</h2>
                                     <section className="infosCours">
-                                        {profile.coursSuivis.map((cours, index) => (
+                                        
+                                        {releve.cours.map((cours, index) => (
                                             <div key={index} className="viewCours">
                                                 <h3>Cours {index + 1}</h3>
 
@@ -80,7 +122,7 @@ export default function viewTranscript() {
                                                     <p>Code du cours : </p><p>{cours.code}</p>
                                                     <p>Crédit(s) : </p><p>{cours.credit}</p>
 
-                                                    <p>Note : </p><p>{profile.noteObtenues[index]}</p>
+                                                    <p>Note : </p><p>{releve.notes[index]}</p>
                                                 </section>
                                             </div>
                                         ))}
@@ -105,16 +147,9 @@ export default function viewTranscript() {
             
         )  
         
-        
-
-
-
-
 
         } catch (err) {
-            console.log("Sent back due to transcript being null"
-                           +"\nFollow the process of making a transcript" 
-                            +"from the main menu page\n");
+            console.log("Error in getting courses from releve in viewTranscript", err);
             return null;
         }   
     }
