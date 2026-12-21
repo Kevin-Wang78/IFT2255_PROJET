@@ -48,7 +48,7 @@ export default function viewTranscript() {
     
     if (!releve) {
         //opened with no data, sends user back to main menu
-        console.log("it gave me this one, releve doesnt exist");
+        // console.log("it gave me this one, releve doesnt exist");
         return (
             <>
                 <div id="container">

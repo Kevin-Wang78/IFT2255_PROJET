@@ -35,7 +35,7 @@ public class ReleveNotes {
         if (instance == null) {
             instance = new ReleveNotes();
         }
-        System.out.println("they called me ");
+        // System.out.println("they called me ");
         return instance;
     }
 
@@ -55,8 +55,8 @@ public class ReleveNotes {
         }
         
         instance = releve;
-        System.out.println("INSTANCE CREATED:");
-        instance.afficher();
+        // System.out.println("INSTANCE CREATED:");
+        // instance.afficher();
     }
 
     /**
