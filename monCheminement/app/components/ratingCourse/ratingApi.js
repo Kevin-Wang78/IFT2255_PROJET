@@ -1,4 +1,6 @@
 // Les champs correspondent exactement au CommentDTO du backend Java.
+import {CLE_COURS_TERMINES, CLE_RELEVE, CLE_EVALUATIONS, CLE_COURS_REUSSIS} from "../../utils/browserStorage.js";
+
 export function normaliserCode(code) {
     return String(code ?? "").trim().toUpperCase().replace(/\s+/g, "");
 }
@@ -47,11 +49,6 @@ export async function envoyerEvaluation(apiUrl, evaluation, fetcher = fetch) {
 }
 
 // Sigles des cours suivis, conservés localement sans identité ni résultat scolaire.
-export const CLE_COURS_TERMINES = "monCheminement.coursTermines";
-
-// Les résultats scolaires ne sont jamais envoyés à l'API d'évaluation.
-export const CLE_RELEVE = "monCheminement.releveLocal";
-export const CLE_EVALUATIONS = "monCheminement.evaluationsOnglet";
 export function preparerReleve(liste) {
     if (!Array.isArray(liste)) throw new Error("Relevé invalide.");
     const codes = new Set();
@@ -125,7 +122,7 @@ export function lireEvaluations(stockage, stockageLocal = stockage) {
 }
 
 // Les cours et résultats restent dans ce navigateur, sans nom ni matricule.
-export const CLE_COURS_REUSSIS = "monCheminement.reussisReleve";
+
 export function resultatReussi(resultat) {
     return ["D","D+","C-","C","C+","B-","B","B+","A-","A","A+"].includes(resultat);
 }

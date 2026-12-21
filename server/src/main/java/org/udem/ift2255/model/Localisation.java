@@ -1,17 +1,21 @@
 package org.udem.ift2255.model;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDate;
 
+@NoArgsConstructor
+@Setter
+@Getter
 public class Localisation {
-    private String id;
-    private String ville;
-    private LocalDate campus;
+    private String campus;
     private String batiment;
+    private String salle;
 
-    public Localisation(String id, String ville, LocalDate campus, String batiment) {
-        this.id = id;
-        this.ville = ville;
+    public Localisation(String campus, String batiment, String salle) {
         this.campus = campus;
         this.batiment = batiment;
-
+        this.salle = salle;
     }
 }

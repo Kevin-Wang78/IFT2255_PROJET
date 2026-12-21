@@ -15,7 +15,16 @@ public class Semester {
     private String[] sessions;
 
 
-    private static final char[] typeSession = {'H', 'E', 'A'};
+    private static final char[] TYPE_SESSION = {'H', 'E', 'A'};
+    private static final String[] JOUR_DE_SEMAINE_SHORT_DESC = {
+            "Lu",
+            "Ma",
+            "Me",
+            "Je",
+            "Ve",
+            "Sa",
+            "Di"
+    };
 
     public String[] getCours() {
         return cours;
@@ -74,9 +83,9 @@ public class Semester {
         int startingSessionTypeIndex = getStartingSessionTypeIndex(today);
         for (int i = startingSessionTypeIndex; i < startingSessionTypeIndex + 10; i++) {
             int year = today.getYear() + (i / 3);
-            char type = typeSession[i % 3];
+            char type = TYPE_SESSION[i % 3];
             String shortFormat = getYearShortFormat(year);
-            String code = shortFormat + typeSession[i % 3];
+            String code = TYPE_SESSION[i % 3] +shortFormat ;
             String description = year + "-" + getSessionDescription(type);
             sessions.add(new SessionDTO(code, description));
         }
@@ -92,7 +101,7 @@ public class Semester {
             return null;
         }
 
-        for (char type : typeSession) {
+        for (char type : TYPE_SESSION) {
             if (type == sessionType.charAt(0)) {
                 String shortFormat = getYearShortFormat(year);
                 String code = shortFormat + type;
@@ -149,5 +158,12 @@ public class Semester {
         } else {
             return 2; // Automne
         }
+    }
+
+    public static String getJourDeSemaineShortDesc(int jourSemaine) {
+        if (jourSemaine < 1 || jourSemaine > 7) {
+            throw new IllegalArgumentException("Le jour de la semaine doit être compris entre 1 et 7.");
+        }
+        return JOUR_DE_SEMAINE_SHORT_DESC[jourSemaine - 1];
     }
 }
