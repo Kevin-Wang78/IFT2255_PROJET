@@ -49,9 +49,9 @@ export default function AddTranscript() {
             }
             
             const returnData = await res.json();
-            console.log("data length: ", returnData.length);
+            // console.log("data length: ", returnData.length);
 
-            console.log(returnData);
+            // console.log(returnData);
             if (returnData.success){
                 const progs = returnData.data;
                 progs.sort((a, b) => a.id.localeCompare(b.id));
@@ -64,6 +64,28 @@ export default function AddTranscript() {
         }
       };
       fetchProgrames();
+    }, []);
+
+    useEffect( () => {
+        const fetchReleve = async () => {
+            try {
+                const res = await fetch(
+                    apiUrl + "/user/getTranscript"
+                );
+
+                if (!res.ok){
+                    console.log("releve existe : " + releveExiste);
+                } else {
+                    const returnData = await res.json();
+                    // console.log("viewTranscript :", returnData.data);
+                    // setReleve(returnData.data);
+                    loadInformation(returnData.data);
+                }
+            } catch (err) {
+                console.error("fetch failed: ", err);
+            }
+        };
+        fetchReleve();
     }, []);
 
     useEffect(() => {
@@ -119,7 +141,10 @@ export default function AddTranscript() {
 
     //--------------------------FUNCTIONS----------------------------------
 
-    function changer(id,values) {setCours(old=>old.map(c=>c.id===id?{...c,...values}:c));}
+    function changer(id,values) {
+        setCours(old=>old.map(c=>
+            c.id===id?{...c,...values}:c));
+    }
 
     async function verifier(c) {
         if (verrou.current) return;
@@ -132,6 +157,25 @@ export default function AddTranscript() {
             changer(c.id,{...data,verifie:true,erreur:""});
         } catch(e) {changer(c.id,{erreur:e.message});}
         finally {verrou.current=false;setBusy(false);}
+    }
+
+
+    function loadInformation(releve){
+        setNomPrincipal(releve.nomPrincipal);
+        setNomFamille(releve.nomFamille);
+        setMatricule(releve.id);
+        setSelectedId(releve.programme);
+
+        for (let i=0 ; i<releve.cours.length ; i++){
+            const rows = releve.cours.map((c, i) => ({
+                nomCours: c.nom,
+                codeCours : c.code,
+                credit : c.credit,
+                note : releve.notes[i],
+            }));
+            setCours(rows);
+        }
+        setGPA(releve.gpa);
     }
 
 
@@ -332,14 +376,14 @@ export default function AddTranscript() {
                                                     disabled={busy}
                                                     onChange={(e) => {
                                                         modifierCours(index, "codeCours", e);
-                                                        // changer(c.id,{code:e.target.value,nom:"",credits:"",verifie:false,erreur:""})
+                                                        changer(c.id,{code:e.target.value,nom:"",credits:"",verifie:false,erreur:""})
                                                     }}
                                                     placeholder="IFT2255"
                                                 />
 
-                                                {/* <button type="button" 
+                                                <button type="button" 
                                                         // disabled={busy||!c.code.trim()} 
-                                                        onClick={()=>verifier(c)}>Vérifier</button> */}
+                                                        onClick={()=>verifier(c)}>Vérifier</button>
                                                 </div>
                                                 
 
