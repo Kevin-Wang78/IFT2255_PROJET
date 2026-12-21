@@ -1,8 +1,11 @@
 package org.udem.ift2255.model;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+
+@NoArgsConstructor
 @Getter
 @Setter
 public class CoursEvalue {
@@ -11,11 +14,4 @@ public class CoursEvalue {
     private double difficulteMoyenne;
     private double heuresConsacresMoyenne;
     private int commentaireCount;
-
-    public CoursEvalue(String cours) {
-        this.cours = cours;
-    }
-
-    public CoursEvalue() {
-    }
 }

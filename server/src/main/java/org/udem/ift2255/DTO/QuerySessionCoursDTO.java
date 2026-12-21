@@ -4,6 +4,7 @@ import java.util.List;
 
 public record QuerySessionCoursDTO (
     String session,
-    List<String> cours
+    List<String> cours,
+    String programId
 ) {
 }

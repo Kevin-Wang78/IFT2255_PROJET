@@ -8,7 +8,7 @@ export default function Popup({content, isOpen, closePopup})  {
     return (
         <div className="modal" onClick={closePopup}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                <div className="close">
+                <div className="close" onClick={closePopup}>
                     <FontAwesomeIcon icon={faXmark} />
                 </div>
                 {content}

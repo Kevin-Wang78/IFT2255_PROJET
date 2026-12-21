@@ -16,7 +16,8 @@
 }
 
 #planning-search {
-    @apply flex flex-col items-center justify-start w-1/4 h-full border-r-2 border-box;
+    /* max height not exceeding 100% of the parent container */
+    @apply flex flex-col items-center justify-start w-1/4 border-r-2 border-box overflow-auto;
 }
 #planning-results {
     @apply flex flex-col items-center justify-center flex-1 h-full;
@@ -41,4 +42,12 @@ h3 {
 
 input:focus {
     outline: none;
+}
+
+.action-icon-button {
+    @apply p-1 rounded-lg;
+}
+.action-icon-button:hover {
+    @apply cursor-pointer bg-gray-100;
+
 }

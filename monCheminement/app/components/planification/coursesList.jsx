@@ -6,7 +6,7 @@ export default function coursesList({coursList, handleAddToPlanification}) {
         <div>
             {
             coursList && coursList.map((cours) => (
-                <CoursInfoBref key={cours.code} cours={cours} handleAddToPlanification={handleAddToPlanification} />
+                <CoursInfoBref key={cours.id} cours={cours} addToPlanification={handleAddToPlanification} />
             ))
             }
         </div>

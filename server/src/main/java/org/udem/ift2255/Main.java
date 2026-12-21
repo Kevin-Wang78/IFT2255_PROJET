@@ -38,16 +38,17 @@ public class Main {
 
         initSchema(jdbi);
 
-        PlanificationController planificationController = new PlanificationController();
-        UtilisateurController utilisateurController = new UtilisateurController();
-        SearchController searchController = new SearchController();
-
         CommentaireRepository commentaireRepository = new CommentaireRepository(jdbi);
         CoursEvalueRepository coursEvalueRepository = new CoursEvalueRepository(jdbi);
         CatalogueCoursService catalogue = new CatalogueCoursService(new PlanifiumClient());
         CatalogueCoursController catalogueController = new CatalogueCoursController(catalogue);
         CommentaireService commentaireService = new CommentaireService(jdbi, commentaireRepository, coursEvalueRepository, catalogue);
         CommentaireController commentaireController = new CommentaireController(commentaireService);
+
+        PlanificationController planificationController = new PlanificationController(commentaireService);
+        UtilisateurController utilisateurController = new UtilisateurController();
+        SearchController searchController = new SearchController();
+
 
         String baseUrl = ConfigLoader.API_URL;
         IO.print(baseUrl);

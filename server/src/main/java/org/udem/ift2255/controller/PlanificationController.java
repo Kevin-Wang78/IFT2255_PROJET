@@ -6,7 +6,9 @@ import org.udem.ift2255.DTO.GroupeCoursDTO;
 import org.udem.ift2255.DTO.ProgramBaseDTO;
 import org.udem.ift2255.DTO.QuerySessionCoursDTO;
 import org.udem.ift2255.DTO.SessionDTO;
+import org.udem.ift2255.model.Commentaire;
 import org.udem.ift2255.model.GroupeCours;
+import org.udem.ift2255.service.CommentaireService;
 import org.udem.ift2255.service.PlanificationService;
 import org.udem.ift2255.utils.ResultResponse;
 import org.udem.ift2255.utils.Semester;
@@ -15,8 +17,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PlanificationController {
+    private final PlanificationService planificationService;
 
-    PlanificationService planificationService = new PlanificationService();
+    public PlanificationController(CommentaireService commentaireService) {
+        this.planificationService = new PlanificationService(commentaireService);
+    }
 
     public final void getAllPrograms(Context ctx) {
         List<ProgramBaseDTO> returnList = planificationService.getProgramList();
@@ -42,10 +47,11 @@ public class PlanificationController {
             QuerySessionCoursDTO reqCours = ctx.bodyAsClass(QuerySessionCoursDTO.class);
             if (reqCours == null
                     || reqCours.session() == null || reqCours.session().trim().isEmpty()
-                    || reqCours.cours() == null || reqCours.cours().isEmpty()) {
-                throw new IllegalArgumentException("La liste de cours ne peut pas être vide.");
+                    || reqCours.cours() == null || reqCours.cours().isEmpty()
+                    || reqCours.programId() == null || reqCours.programId().trim().isEmpty()) {
+                throw new IllegalArgumentException("Invalid request body: session, cours, and programId are required.");
             }
-            List<GroupeCoursDTO> returnList = planificationService.getScheduleList(reqCours.cours(), reqCours.session());
+            List<GroupeCoursDTO> returnList = planificationService.getScheduleList(reqCours.cours(), reqCours.session(), reqCours.programId());
             result.setSuccess(true);
             result.setData(returnList);
             ctx.json(result);

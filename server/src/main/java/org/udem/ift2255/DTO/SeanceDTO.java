@@ -1,5 +1,9 @@
 package org.udem.ift2255.DTO;
 
+import org.udem.ift2255.model.Seance;
+
+import java.util.List;
+
 public record SeanceDTO(
         String id,
         String typeSeance,
@@ -11,9 +15,9 @@ public record SeanceDTO(
         String jourSemaineString,
         Integer placesDisponibles,
         String mode,
-        LocalisationDTO localisation
+        List<LocalisationDTO> localisation
 ) {
-    public static SeanceDTO fromEntity(org.udem.ift2255.model.Seance seance) {
+    public static SeanceDTO fromEntity(Seance seance) {
         return new SeanceDTO(
                 seance.getId(),
                 seance.getTypeSeance().getDisplayName(),
@@ -25,11 +29,8 @@ public record SeanceDTO(
                 seance.getJourSemaineString(),
                 seance.getPlacesDisponibles(),
                 seance.getMode(),
-                new LocalisationDTO(
-                        seance.getLocalisation().getCampus(),
-                        seance.getLocalisation().getBatiment(),
-                        seance.getLocalisation().getSalle()
-                )
+                seance.getLocalisation() != null ? seance.getLocalisation().stream().map(LocalisationDTO::fromEntity).toList() : null
         );
     }
 }
+

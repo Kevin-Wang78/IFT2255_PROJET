@@ -2,22 +2,28 @@ import SearchBox from "~/components/planification/searchBox.jsx";
 import {useEffect, useState} from "react";
 import CoursesList from "~/components/planification/coursesList.jsx";
 import "./planification.css"
-import {getCoursReussis} from "~/utils/browserStorage.js";
+import {getCoursReussis, getProgramId} from "~/utils/browserStorage.js";
 import DropdownList from "~/components/common/dropdownList.jsx";
 import MessageBox from "~/components/common/messageBox.jsx";
 import {faAngleDown} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import initializeTestData from "~/utils/testData.js";
 
 export default function Planification({session}) {
 
     const baseUrl = import.meta.env.VITE_BASE_URL;
     const [sessionList, setSessionList] = useState([]);
-    const [selectedSession, setSelectedSession] = useState("");
+    const [selectedSession, setSelectedSession] = useState(null);
     const [coursList, setCoursList] = useState([]);
     const [filteredCourses, setFilteredCourses] = useState([]);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
     const [errorVisible, setErrorVisible] = useState(false);
+    const [selectedCourses, setSelectedCourses] = useState([]);
+
+    useEffect(() => {
+        initializeTestData();
+    }, []);
 
     useEffect(() => {
         const getSessionList = async () => {
@@ -37,7 +43,7 @@ export default function Planification({session}) {
                         }
                         setSelectedSession(session);
                     } else {
-                        setSelectedSession(data.data[0].code);
+                        setSelectedSession(data.data[1].code);
                     }
                 }
             } catch (error) {
@@ -52,8 +58,9 @@ export default function Planification({session}) {
             try {
 
                 const reqBody = {
-                    cours: getUnFinishedCourses(),
-                    session: selectedSession
+                    cours: getCoursReussis(),
+                    session: selectedSession,
+                    programId: getProgramId()
                 };
                 const res = await fetch(`${baseUrl}/planification/schedules`, {
                     method: "POST",
@@ -77,7 +84,9 @@ export default function Planification({session}) {
                 setTimeout(() => setErrorVisible(false), 5000); // Hide error after 5 seconds
             }
         }
-        fetchCourses();
+        if (selectedSession) {
+            fetchCourses();
+        }
     }, [selectedSession]);
 
     const getSessionDescription = (sessionCode) => {
@@ -85,18 +94,15 @@ export default function Planification({session}) {
         return sessionObj ? sessionObj.description : "";
     }
 
-    const getUnFinishedCourses = () => {
-        const coursTermines = getCoursReussis();
-        return coursList.filter(cours => !coursTermines.includes(cours.code)).map(cours => cours.code) || [];
-    }
-
     const handleSearch = (searchTerm) => {
-        if (searchTerm && searchTerm.trim().length > 4) {
+        if (searchTerm && searchTerm.trim().length >= 2) {
             const filteredCourses = coursList.filter(cours =>
-                cours.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                cours.code.toLowerCase().includes(searchTerm.toLowerCase())
+                cours.courseId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                cours.courseName.toLowerCase().includes(searchTerm.toLowerCase())
             );
             setFilteredCourses(filteredCourses);
+        } else {
+            setFilteredCourses(coursList);
         }
     }
 
@@ -113,7 +119,7 @@ export default function Planification({session}) {
     }
 
     const handleAddToPlanification = (cours) => {
-        // Logic to add cours to planification
+        setSelectedCourses(prevCourses => [...prevCourses, cours]);
     }
 
     return (

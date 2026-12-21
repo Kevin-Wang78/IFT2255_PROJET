@@ -3,10 +3,7 @@ package org.udem.ift2255.service;
 import org.udem.ift2255.DTO.GroupeCoursDTO;
 import org.udem.ift2255.DTO.ProgramBaseDTO;
 import org.udem.ift2255.config.ConfigLoader;
-import org.udem.ift2255.model.GroupeCours;
-import org.udem.ift2255.model.Localisation;
-import org.udem.ift2255.model.Seance;
-import org.udem.ift2255.model.TypeSeance;
+import org.udem.ift2255.model.*;
 
 import org.udem.ift2255.utils.Semester;
 import tools.jackson.core.type.TypeReference;
@@ -18,6 +15,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import java.time.LocalDate;
@@ -25,6 +23,11 @@ import java.time.LocalTime;
 
 public class PlanificationService {
     private final static String apiUrl = ConfigLoader.API_URL;
+    private final  CommentaireService commentaireService;
+
+    public PlanificationService(CommentaireService commentaireService) {
+        this.commentaireService = commentaireService;
+    }
 
     public final List<ProgramBaseDTO> getProgramList() {
 
@@ -58,139 +61,220 @@ public class PlanificationService {
         }
     }
 
-public final List<GroupeCoursDTO> getScheduleList(List<String> cours, String session) {
+    public final List<GroupeCoursDTO> getScheduleList(List<String> completedCours, String session, String programId) {
+        List<String> programCourses = getCourseCodesOfProgram(programId);
+        programCourses = programCourses.stream().filter(course -> !completedCours.contains(course)).toList();
 
-    String url = apiUrl + "/schedules?courses=";
-    int i=0;
-    boolean loop = true;
-    String coursParam = String.join(",", cours);
-    url += coursParam;
+        List<String> test = new ArrayList<>();
+        test.add("IFT1025");
+        test.add("MAT1400");
+        test.add("IFT1005");
+        test.add("IFT2035");
+        test.add("IFT2015");
+        test.add("IFT2105");
+        test.add("IFT2025");
+        test.add("IFT2905");
+        test.add("MAT1600");
+        test.add("MAT1978");
+        test.add("IFT1227");
+        test.add("IFT1215");
 
-    url += "&semester=" + session;
+        String url = apiUrl + "/courses?limit=300&skip=0&logicop=and&courses_sigle=";
+//        String url = apiUrl + "/schedules?courses=";
+        int i=0;
+        boolean loop = true;
+        String coursParam = String.join(",", test);
+//    String coursParam = String.join(",", programCourses);
+        url += coursParam;
 
-    try {
-        HttpClient client = HttpClient.newHttpClient();
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(url)).build();
+        url += "&include_schedule=true&schedule_semester=" + session + "&response_level=reg";
+//        url += "&semester=" + session;
 
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        ObjectMapper mapper = new ObjectMapper();
-        JsonNode root = mapper.readTree(response.body());
-        List<GroupeCours> groupeCoursList = new ArrayList<>();
-        List<JsonNode> resultList = mapper.convertValue(root.path("semesters"), new TypeReference<List<JsonNode>>() {});
-        resultList.forEach(semester -> semester.path("courses")
-                .forEach(courses -> {
-                    final String courseId = courses.path("course_id").asString();
+        List<CoursEvalue> evaluatedCourses = commentaireService.getCommentList(programCourses);
 
-                    String coursDescription = courses.path("description").asString();
-                    final LocalDate disponibleDepuis = LocalDate.parse(courses.path("updated_at").asString());
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url)).build();
 
-                    if (courses.path("sections") != null) {
-                        courses.path("sections").forEach(sections -> {
-                            List<String> profs = new ArrayList<String>();
-                            List<Seance> seanceList = new ArrayList<>();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(response.body());
+            List<GroupeCours> groupeCoursList = new ArrayList<>();
+            List<JsonNode> resultList = mapper.convertValue(root, new TypeReference<List<JsonNode>>() {});
+//            List<JsonNode> resultList = mapper.convertValue(root.path("semesters"), new TypeReference<List<JsonNode>>() {});
+            resultList.forEach(course -> {
+                String courseId = course.path("id").asString();
+                int credits = course.path("credits").asInt();
+                String courseName = course.path("name").asString();
+                String coursDescription = course.path("description").asString();
+                if (course.path("schedules") != null) {
+                    course.path("schedules").forEach(schedule -> {
 
-                            final String id_section = sections.path("id").asString(); // group id
+                        final LocalDate disponibleDepuis = LocalDate.parse(schedule.path("updated_at").asString());
 
-                            if (sections.path("teachers") != null) {
-                                sections.path("teachers").forEach(teachers -> {
-                                    profs.add(teachers.asString());
-                                });
-                            }
+                        if (schedule.path("sections") != null) {
+                            schedule.path("sections").forEach(sections -> {
+                                List<String> profs = new ArrayList<String>();
+                                List<Seance> seanceList = new ArrayList<>();
 
-                            if (sections.path("meetings") != null){
-                                sections.path("meetings").forEach(meetingsList -> {
+                                final String id_section = sections.path("id").asString(); // group id
+                                String groupName = sections.path("name").asString();
 
-                                    //typeSeance
-                                    final TypeSeance typeSeance;
-                                    switch (meetingsList.path("kind").asString()){
-                                        case "TH" : typeSeance = TypeSeance.THEORIE;
-                                            break;
-                                        case "TP" : typeSeance = TypeSeance.PRATIQUE;
-                                            break;
-                                        case "LAB" : typeSeance = TypeSeance.LAB;
-                                            break;
-                                        default :
-                                            throw new IllegalArgumentException("Type de seance inconnu");
-                                    }
+                                if (sections.path("teachers") != null) {
+                                    sections.path("teachers").forEach(teachers -> {
+                                        profs.add(teachers.asString());
+                                    });
+                                }
+                                int placesDisponibles = sections.path("capacity").asInt()
+                                        - sections.path("enrolled").asInt();
 
-                                    final int jourSemaine = Integer.parseInt(meetingsList.path("weekday").asString());
+                                if (sections.path("meetings") != null){
+                                    sections.path("meetings").forEach(meetingsList -> {
 
-                                    String jourSemaineString = meetingsList.path("weekday").asString();
-                                    int placesDisponibles = meetingsList.path("capacity").asInt()
-                                            - meetingsList.path("enrolled").asInt();
+                                        //typeSeance
+                                        final TypeSeance typeSeance;
+                                        switch (meetingsList.path("kind").asString()){
+                                            case "TH" : typeSeance = TypeSeance.THEORIE;
+                                                break;
+                                            case "TP" : typeSeance = TypeSeance.PRATIQUE;
+                                                break;
+                                            case "LAB" : typeSeance = TypeSeance.LAB;
+                                                break;
+                                            default :
+                                                throw new IllegalArgumentException("Type de seance inconnu");
+                                        }
 
-                                    final LocalTime heureDebut = LocalTime.parse(meetingsList.path("start_time").asString());
-                                    final LocalTime heureFin = LocalTime.parse(meetingsList.path("end_time").asString());
+                                        final int jourSemaine = Integer.parseInt(meetingsList.path("weekday").asString());
 
-                                    if (sections.path("periods") != null){
-                                        sections.path("periods").forEach(periodsList -> {
+                                        String jourSemaineString = Semester.getJourDeSemaineShortDesc(jourSemaine);
 
-                                            LocalDate dateDebut = LocalDate.parse(periodsList.path("start_date").asString());
-                                            LocalDate dateFin = LocalDate.parse(periodsList.path("end_date").asString());
-                                            final String mode = periodsList.path("mode").asString();
 
-                                            if (periodsList.path("location") != null){
+                                        final LocalTime heureDebut = LocalTime.parse(meetingsList.path("start_time").asString());
+                                        final LocalTime heureFin = LocalTime.parse(meetingsList.path("end_time").asString());
+
+                                        if (meetingsList.path("periods") != null){
+                                            meetingsList.path("periods").forEach(periodsList -> {
+
+                                                LocalDate dateDebut = LocalDate.parse(periodsList.path("start_date").asString());
+                                                LocalDate dateFin = LocalDate.parse(periodsList.path("end_date").asString());
+                                                final String mode = periodsList.path("mode").asString();
+
                                                 JsonNode locationNode = periodsList.path("location");
-                                                final String campus = locationNode.path("campus").asString();
-                                                final String batiment = locationNode.path("building").asString();
-                                                final String salle = locationNode.path("room").asString();
+                                                if (locationNode.isObject()){
+                                                    final String campus = locationNode.path("campus").asString();
+                                                    final String batiment = locationNode.path("building").asString();
+                                                    final String salle = locationNode.path("room").asString();
 
-                                                Localisation localisation = new Localisation(campus, batiment, salle);
-                                                seanceList.add(new Seance(id_section, typeSeance, dateDebut, dateFin, heureDebut, heureFin
-                                                        ,jourSemaine, jourSemaineString, placesDisponibles, mode, localisation));
-                                            }//location
-                                        });
-                                    }//periods
-                                });
-                            }//meetings
+                                                    Localisation localisation = new Localisation(campus, batiment, salle);
+                                                    seanceList.add(new Seance(id_section, typeSeance, dateDebut, dateFin, heureDebut, heureFin
+                                                            ,jourSemaine, jourSemaineString, placesDisponibles, mode, List.of(localisation)));
+                                                } else {
+                                                    seanceList.add(new Seance(id_section, typeSeance, dateDebut, dateFin, heureDebut, heureFin
+                                                            ,jourSemaine, jourSemaineString, placesDisponibles, mode, null));
+                                                }
+                                            });
+                                        }//periods
+                                    });
+                                }//meetings
 
-                            if (sections.path("exams") != null){
-                                sections.path("exams").forEach(examsList -> {
-                                    final TypeSeance typeSeance;
-                                    switch (examsList.path("kind").asString()) {
-                                        case "intra" : typeSeance = TypeSeance.INTRA;
-                                            break;
-                                        case "final" : typeSeance = TypeSeance.FINAL;
-                                            break;
-                                        default :
-                                            throw new IllegalArgumentException("Type de seance inconnu");
-                                    }
+                                if (sections.path("exams") != null){
+                                    sections.path("exams").forEach(examsList -> {
+                                        final TypeSeance typeSeance;
+                                        switch (examsList.path("kind").asString()) {
+                                            case "intra" : typeSeance = TypeSeance.INTRA;
+                                                break;
+                                            case "final" : typeSeance = TypeSeance.FINAL;
+                                                break;
+                                            default :
+                                                throw new IllegalArgumentException("Type de seance inconnu");
+                                        }
 
-                                    final LocalDate date = LocalDate.parse(examsList.path("date").asString());
-                                    final LocalTime heureDebut = LocalTime.parse(examsList.path("start_time").asString());
-                                    final LocalTime heureFin = LocalTime.parse(examsList.path("end_time").asString());
-                                    final String mode = examsList.path("mode").asString();
-                                    final int jourSemaine = date.getDayOfWeek().getValue();
+                                        final LocalDate date = LocalDate.parse(examsList.path("date").asString());
+                                        final LocalTime heureDebut = LocalTime.parse(examsList.path("start_time").asString());
+                                        final LocalTime heureFin = LocalTime.parse(examsList.path("end_time").asString());
+                                        final String mode = examsList.path("mode").asString();
+                                        final int jourSemaine = date.getDayOfWeek().getValue();
+                                        List<Localisation> localisationList = new ArrayList<>();
 
-                                    if (examsList.path("locations") != null){
-                                        examsList.path("locations").forEach(locations -> {
+                                        if (examsList.path("locations") != null){
+                                            examsList.path("locations").forEach(locations -> {
 
-                                            JsonNode locationNode = locations.path("location");
-                                            final String campus = locationNode.path("campus").asString();
-                                            final String batiment = locationNode.path("building").asString();
-                                            final String salle = locationNode.path("room").asString();
-                                            Localisation localisation = new Localisation(campus, batiment, salle);
+                                                if (locations.isObject()) {
+                                                    final String campus = locations.path("campus").asString();
+                                                    final String batiment = locations.path("building").asString();
+                                                    final String salle = locations.path("room").asString();
+                                                    Localisation localisation = new Localisation(campus, batiment, salle);
+                                                    localisationList.add(localisation);
+                                                }
+                                            });
+
                                             seanceList.add(new Seance(id_section, typeSeance, date, date, heureDebut, heureFin
-                                                    ,jourSemaine, Semester.getJourDeSemaineShortDesc(jourSemaine), null, mode,localisation));
+                                                    ,jourSemaine, Semester.getJourDeSemaineShortDesc(jourSemaine), null, mode,localisationList));
+                                        } else {
+                                            seanceList.add(new Seance(id_section, typeSeance, date, date, heureDebut, heureFin
+                                                    ,jourSemaine, Semester.getJourDeSemaineShortDesc(jourSemaine), null, mode,null));
+                                        }
+                                    });
 
-                                        });
-                                    }//locations
-                                });
+                                }//exams
 
-                            }//exams
-                            //ajouter le groupeCours dans la liste de groupeCours
-                            groupeCoursList.add(new GroupeCours(id_section, courseId, coursDescription, session, profs, seanceList, disponibleDepuis));
-                        });
-                    }//sections
-                }));//courses
-        return groupeCoursList.stream().map(GroupeCoursDTO::fromEntity).toList();
-    } catch (Exception e){
-        IO.println("Erreur lors de la récupération des horaires : " + e.getMessage());
-        return List.of();
+                                Double difficulty = null;
+                                Double sacrificeHours = null;
+                                CoursEvalue coursEvalue = evaluatedCourses.stream().filter(c -> c.getCours().equals(courseId)).findFirst().orElse(null);
+                                if (coursEvalue != null) {
+                                    difficulty = Math.round(coursEvalue.getDifficulteMoyenne() * 10.0) / 10.0;
+                                    sacrificeHours = Math.round(coursEvalue.getHeuresConsacresMoyenne() * 10.0) / 10.0;
+                                }
+
+                                seanceList.sort((s1, s2) -> s1.getDateDebut().compareTo(s2.getDateDebut()));
+                                groupeCoursList.add(new GroupeCours(id_section,groupName,courseId, courseName, coursDescription, credits, session, profs, seanceList, disponibleDepuis, difficulty, sacrificeHours));
+                            });
+                        }//sections
+                    });
+                }
+            });//courses
+            return groupeCoursList.stream().map(GroupeCoursDTO::fromEntity).toList();
+        } catch (Exception e){
+            IO.println("Erreur lors de la récupération des horaires : " + e.getMessage());
+            return List.of();
+        }
+
+    }//fin getScheduleList
+
+    public final List<String> getCourseCodesOfProgram(String programId) {
+        String url = apiUrl + "/programs/" + programId + "?response_level=reg&include_courses_detail=false";
+
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url)).build();
+
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(response.body());
+            List<JsonNode> resultList = mapper.convertValue(root.path("segments"), new TypeReference<List<JsonNode>>() {});
+
+            HashSet<String> courseList = new HashSet<>();
+            resultList.forEach(segment -> {
+                if (!segment.isNull()) {
+                    segment.path("blocs").forEach(bloc -> {
+                        if (!bloc.isNull()) {
+                            bloc.path("courses").forEach(courseCode -> {
+                                if (!courseCode.isNull()) {
+                                    courseList.add(courseCode.asString());
+                                }
+                            });
+                        }
+                    });
+
+                }
+            });
+            return new ArrayList<>(courseList);
+        } catch (Exception e) {
+            return List.of();
+        }
     }
-
-}//fin getScheduleList
 
     public boolean coursExists(String s) {
         String url = apiUrl + "/courses/" + s + "?include_schedule=false";

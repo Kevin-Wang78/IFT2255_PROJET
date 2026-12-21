@@ -22,11 +22,11 @@ public class Seance {
     private String jourSemaineString;
     private Integer placesDisponibles;
     private String mode;
-    private Localisation localisation;
+    private List<Localisation> localisation;
 
     public Seance(String GroupID, TypeSeance typeSeance, LocalDate dateDebut, LocalDate dateFin,
                   LocalTime heureDebut, LocalTime heureFin, int jourSemaine, String jourSemaineString, Integer placesDisponibles,
-                  String mode, Localisation localisation) {
+                  String mode, List<Localisation> localisation) {
         this.id = GroupID + "-" + typeSeance + "-" + dateDebut.toString();
         this.typeSeance = typeSeance;
         this.dateDebut = dateDebut;

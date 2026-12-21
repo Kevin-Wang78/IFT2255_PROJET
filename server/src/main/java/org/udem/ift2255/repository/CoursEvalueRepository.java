@@ -2,6 +2,7 @@ package org.udem.ift2255.repository;
 
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.Handle;
+import org.udem.ift2255.model.Commentaire;
 import org.udem.ift2255.model.CoursEvalue;
 
 import java.util.List;
@@ -83,5 +84,19 @@ public class CoursEvalueRepository {
             """).bind("cours", cours).execute();
         handle.createUpdate("DELETE FROM cours_evalue WHERE cours = :cours AND NOT EXISTS (SELECT 1 FROM commentaire WHERE cours = :cours)")
                 .bind("cours", cours).execute();
+    }
+
+    public List<CoursEvalue> getCommentList(List<String> courseCodes) {
+        if (courseCodes == null || courseCodes.isEmpty()) {
+            return List.of();
+        }
+
+        return jdbi.withHandle(handle ->
+                handle.createQuery("SELECT cours, difficulteMoyenne, heuresConsacresMoyenne" +
+                                " FROM cours_evalue WHERE cours IN (<courseCodes>)")
+                        .bindList("courseCodes", courseCodes)
+                        .mapToBean(CoursEvalue.class)
+                        .list()
+        );
     }
 }

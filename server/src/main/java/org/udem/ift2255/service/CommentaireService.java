@@ -61,6 +61,11 @@ public class CommentaireService {
         catch (RuntimeException e) { throw new DatabaseException("Suppression impossible.", e); }
     }
 
+    public List<CoursEvalue> getCommentList(List<String> courseCodes) {
+        return coursEvalueRepository.getCommentList(courseCodes);
+    }
+
+
     public List<CoursEvalue> getEvaluatedCourses(List<String> courseCodes) {
         return coursEvalueRepository.getCourseRating(courseCodes);
     }

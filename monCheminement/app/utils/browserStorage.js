@@ -50,3 +50,14 @@ export function getMesPlanifications() {
         return [];
     }
 }
+
+export function getProgramId() {
+    const data = localStorage.getItem(CLE_PROGRAMME_ID);
+    if (!data) return null;
+    try {
+        return JSON.parse(data);
+    } catch (e) {
+        console.error("Error parsing program ID from local storage:", e);
+        return null;
+    }
+}

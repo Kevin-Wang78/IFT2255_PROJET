@@ -6,6 +6,7 @@ import org.udem.ift2255.Exceptions.DatabaseException;
 import org.udem.ift2255.model.Commentaire;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class CommentaireRepository {
     private final Jdbi jdbi;
