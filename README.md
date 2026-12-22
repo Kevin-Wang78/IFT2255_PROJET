@@ -1,5 +1,6 @@
 
 ![Java 25](https://img.shields.io/badge/Java-25-orange)
+![SQLite](https://img.shields.io/badge/SQLite-Database-blue)
 
 # MonCheminement - Plateforme Personnalisée de Planification des Études 
 
@@ -40,9 +41,26 @@ Mon cheminement est une plateforme personnalisée qui planifie les études. En e
    
 ---
 
-## Installation
+## Installation du logiciel
 
-Le prototype est actuellement en cours de développement. Les instructions d'installation et de lancement seront ajoutées dans une prochaine version du projet, lorsque le prototype sera disponible.
+### Prérequis
+
+* Java doit déjà être installé
+* Maven doit déjà être installé
+* Node.js et npm doivent déjà être installés
+* Le fichier de SQLite doit être dans le bon endroit
+
+### 1. Démarrer le backend
+
+Aller au répertoire `server` et écrire `java -cp "target\classes;target\dependency\*" org.udem.ift2255.Main`
+
+### 2. Démarrer le frontend
+
+Aller au répertoire `monCheminement` et écrire `npm run dev`
+
+### 3. Adresse de notre système
+
+Dans un navigateur, ouvrir cette adresse `http://localhost:5173/`
 
 ---
 
@@ -64,38 +82,36 @@ Notre projet utilise les variables d'environnement ci-dessous pour configurer le
 * GitHub : utilisé pour l'hébergement du projet, la gestion des versions et le travail collaboratif.
 * Visual Studio Code : utilisé pour la rédaction et la modification des fichiers de code et de documentation.
 * draw.io : utilisé pour la création des diagrammes de UML du projet.
-* PowerPoint : utilisé pour la conception d'interface
-
----
-
-## Cas d'utilisation implantés 
-
-* Chercher un cours et voir son détail
-* Ajouter un cours à une session 
-* Importer un relevé de notes
-* Évaluer la difficulté d'un cours avec des commentaires
-* Configurer son profil académique 
-* Retirer un cours d'une session
-
+* PowerPoint : utilisé pour la conception d'interface.
+  
 ---
 
 ## Diagrammes de séquence 
 
 Les diagrammes de séquence réalisés à l'aide de l'application de dessin de graphiques draw.io se trouvent dans les liens suivants :
-* https://app.diagrams.net/#G1ckXSyt_VhtyMhBzMY8i7CDaklc7dWJsq#%7B%22pageId%22%3A%22ZGg_aO-vlzGxgueuIKAO%22%7D
-* https://app.diagrams.net/#G1f2c5ZfjswK840-lxKCLN90lssi__NJQb#%7B%22pageId%22%3A%22XTQJ9ZXplDrcqsMrMXT9%22%7D
-* https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%22ybvR2RksyO1B8MFdV8N_%22%7D
+* Chercher un cours et voir son détail: https://app.diagrams.net/#G1ckXSyt_VhtyMhBzMY8i7CDaklc7dWJsq#%7B%22pageId%22%3A%22ZGg_aO-vlzGxgueuIKAO%22%7D
+* Ajouter un cours à une session:
+https://app.diagrams.net/#G1f2c5ZfjswK840-lxKCLN90lssi__NJQb#%7B%22pageId%22%3A%22XTQJ9ZXplDrcqsMrMXT9%22%7D
+* Évaluer la difficulté d'un cours avec des commentaires: 
+https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%22ybvR2RksyO1B8MFdV8N_%22%7D
 
 ---
 
-## État d'avancement
+## Cas d'utilisation implantés
 
-### À faire
-* Implémenter le frontend.
-* Implémenter le backend avec Spring Boot et Java.
-* Mettre en place la base de données MySQL.
-* Relier les différentes composantes de l'application.
+### Configurer son profil académique
 
+1. Ouvrir l'application.
+2. Accéder à la création du profil.
+3. Entrer les données en lien avec le relevé de notes.
+4. Vérifier que les données entrées sont cohérentes.
+
+### Importer un relevé de notes
+
+1. Ouvrir l'application.
+2. Cliquer sur le bouton permettant de téléverser le relevé de notes.
+3. Vérifier que le relevé est dans le bon format et contient les bonnes informations.
+   
 ---
 
 ## Auteurs
@@ -104,15 +120,6 @@ Les diagrammes de séquence réalisés à l'aide de l'application de dessin de g
 * Noromihanta Raharinivo Raharison (20312477)
 * Bing Shi (20088703)
 * Kevin Wang (20292635)
-
----
-
-## Répartition des tâches 
-
-* Jimmy Pham : Réalisation des diagrammes des trois niveaux du modèle C4, correction du français dans le rapport, 
-* Noromihanta Raharinivo Raharison : Correction du français dans le rapport, gestion des questions, réalisation des diagrammes de flux d'activité, réalisation des différents tests pour notre système
-* Bing Shi : Conception d'interface, réalisation du diagramme de cas d'utilisation, réalisation des diagrammes de flux d'activité, simplification des fonctionnalités du prototype, réalisation du diagramme de classes, implémentation de l'architecture logicielle
-* Kevin Wang : Grande partie de la rédaction du rapport d'analyse, réalisation d'un des diagrammes de flux d'activité, gestion des questions, réalisation du diagramme de classes, réalisation du modèle de données, début de réalisation de la programmation (frontend)
 
 ---
 
