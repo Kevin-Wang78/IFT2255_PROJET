@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+
+.h3 {
+    @apply text-2xl font-bold mb-4;
+}
+.h4 {
+    @apply text-xl font-bold;
+}
+ #blocs-container {
+    @apply flex flex-row flex-wrap;
+}
+ .carte-bloc-outer {
+     @apply p-2 w-1/4
+ }
+.carte-bloc {
+    @apply bg-white rounded-lg p-4 border border-gray-300 px-2 ;
+}
+
+.carte-obligatoires {
+    @apply bg-blue-100;
+}
+.carte-obligatoires:hover  {
+    @apply bg-blue-200;
+}
+.carte-orientation {
+    @apply bg-gray-100;
+}
+.carte-orientation:hover {
+    @apply bg-gray-200;
+}

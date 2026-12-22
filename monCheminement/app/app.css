@@ -465,5 +465,9 @@ nav {
 }
 
 
+.alert-text {
+ @apply text-red-600 font-bold;
+}
+
 
 

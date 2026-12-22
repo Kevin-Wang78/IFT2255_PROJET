@@ -304,7 +304,7 @@ public class PlanificationService {
     }
 
     public ProgramDetailDTO getProgramDetail(String programId) {
-        String url = apiUrl + "/programs/" + programId + "?response_level=full&include_courses_detail=false";
+        String url = apiUrl + "/programs/" + programId + "?response_level=full&include_courses_detail=true";
 
         IO.println("Fetching program details from URL: " + url); // Debugging line
 
