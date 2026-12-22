@@ -134,4 +134,36 @@ public class PlanificationController {
             ctx.status(500).json(result);
         }
     }
+
+    public void checkEligibility(@NotNull Context ctx) {
+    ResultResponse  <List<PrerequisiteDTO>> result = new ResultResponse<>();
+
+        try {
+            // from body
+            QueryEligiblityDTO requestBody = ctx.bodyAsClass(QueryEligiblityDTO.class);
+            if (requestBody == null
+                    || requestBody.courseIds() == null || requestBody.courseIds().isEmpty()
+                    || requestBody.gpa() < 0
+                    || requestBody.totalCredits() < 0
+                    || requestBody.completedCourses() == null
+                    || requestBody.programId() == null
+                    || requestBody.programId().trim().isEmpty()
+            ) {
+                throw new IllegalArgumentException("Invalid request body: GPA, totalCredits, completedCourses, and programId are required.");
+            }
+            List<PrerequisiteDTO> eligibleCourses = planificationService.checkEligibilities(
+                    requestBody.courseIds(),
+                    requestBody.gpa(), requestBody.totalCredits(),
+                    requestBody.completedCourses(), requestBody.programId()
+            );
+            result.setSuccess(true);
+            result.setData(eligibleCourses);
+            ctx.json(result);
+            ctx.status(200);
+        } catch (Exception e) {
+            result.setSuccess(false);
+            result.setMessage("Error checking eligibility: " + e.getMessage());
+            ctx.status(500).json(result);
+        }
+    }
 }

@@ -2,6 +2,7 @@ import CoursInfoBref from "~/components/planification/coursInfoBref.jsx";
 
 
 export default function coursesList({coursList, handleAddToPlanification}) {
+
     return (
         <div className={"w-full"}>
             {

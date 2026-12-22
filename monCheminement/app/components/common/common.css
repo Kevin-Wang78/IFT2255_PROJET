@@ -51,7 +51,7 @@
 }
 
 .message-box {
-    @apply absolute bottom-0 left-0 flex flex-row items-center justify-center gap-2 rounded-lg p-2 h-10 w-4/5;
+    @apply z-10 fixed bottom-10 left-10 flex flex-row items-center justify-center gap-2 rounded-lg p-5 w-fit max-w-4/5;
 }
 .error-message {
     @apply bg-red-200 text-red-500;
@@ -64,4 +64,7 @@
 }
 .info-color {
     @apply text-blue-700;
+}
+.message-close:hover {
+    @apply cursor-pointer text-xl;
 }

@@ -3,7 +3,7 @@
 import "./dashboard.css"
 import "../../app.css"
 
-export default function BlocCard({ bloc }) {
+export default function BlocCard({ bloc, isPlanning }) {
 
     const  isObligatoire = bloc.type.toLowerCase() === "obligatoire";
     const orientationClass = isObligatoire ? "" : "carte-orientation";
@@ -16,13 +16,16 @@ export default function BlocCard({ bloc }) {
     return (
         <div className="carte-bloc-outer">
             <div className={`carte-bloc ${blocObligatoireClass} ${orientationClass}`}>
-              <div className={"h4"}>{bloc.id}</div>
-                <span>{isObligatoire ? "(Obligatoire)" : ""}</span>
-                <div>Complété : <span>{completedCredits} crédits</span></div>
-                <div>Planifié : <span>{plannedCredits} crédits</span></div>
-                <div>À faire : <span>{remainingCredits < 0 ? 0 : remainingCredits} crédits</span></div>
+                <div className={"flex flex-col min-h-20 justify-start items-center"}>
+                    <div className={"h4"}>{bloc.id}</div>
+                    <span>{isObligatoire ? "(Obligatoire)" : ""}</span>
+                    <span className={"text-xs"}>{bloc.nom}</span>
+                </div>
+                <div className={"text-sm"}>Complété : <span>{completedCredits} crédits</span></div>
+                <div className={"text-sm"}>Planifié : <span className={isPlanning ? "text-blue-500" : ""}>{plannedCredits} crédits</span></div>
+                <div className={"text-sm"}>À faire : <span>{remainingCredits < 0 ? 0 : remainingCredits} crédits</span></div>
 
-                {remainingCredits < 0 && <div className={"alert-text"}>Crédits dépassés. Max: {bloc.maxCredits}</div>}
+                {remainingCredits < 0 && <div className={"alert-text text-xs"}>Crédits dépassés. Max: {bloc.maxCredits}</div>}
             </div>
         </div>
       );

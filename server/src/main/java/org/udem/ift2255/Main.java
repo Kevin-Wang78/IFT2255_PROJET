@@ -77,6 +77,9 @@ public class Main {
                     path("/program/{programId}", () -> {
                         get(planificationController::getProgramDetail);
                     });
+                    path("/eligibility", () -> {
+                        post(planificationController::checkEligibility);
+                    });
                 });
             });
 

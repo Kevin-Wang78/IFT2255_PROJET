@@ -2,13 +2,21 @@ import SearchBox from "~/components/planification/searchBox.jsx";
 import {useEffect, useState} from "react";
 import CoursesList from "~/components/planification/coursesList.jsx";
 import "./planification.css"
-import {getCoursReussis, getProgramId} from "~/utils/browserStorage.js";
+import {
+    getAverageGPA,
+    getCoursReussis, getPlanificationForSession,
+    getProgramId,
+    getTotalCredits,
+    saveOnePlanification
+} from "~/utils/browserStorage.js";
 import DropdownList from "~/components/common/dropdownList.jsx";
 import MessageBox from "~/components/common/messageBox.jsx";
 import {faAngleDown} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import initializeTestData from "~/utils/testData.js";
 import {useLocation} from "react-router";
+import DetailOfBlocks from "~/components/dashboard/detailOfBlocks.jsx";
+import PlannificationResume from "~/components/planification/plannificationResume.jsx";
 export default function Planification({session}) {
 
     const location = useLocation();
@@ -24,9 +32,14 @@ export default function Planification({session}) {
     const [coursList, setCoursList] = useState([]);
     const [filteredCourses, setFilteredCourses] = useState([]);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [infoMessage, setInfoMessage] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
     const [errorVisible, setErrorVisible] = useState(false);
     const [selectedCourses, setSelectedCourses] = useState([]);
+    const [summaryOfPlanification, setSummaryOfPlanification] = useState({
+        plannedCourses: [],
+        plannedCredits: 0
+    });
 
     useEffect(() => {
         initializeTestData();
@@ -78,11 +91,14 @@ export default function Planification({session}) {
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    throw new Error(data.message);
+                    setErrorMessage(data.message || "Erreur lors de la récupération des cours.");
+                    setErrorVisible(true);
+                    setTimeout(() => setErrorVisible(false), 5000); // Hide error after 5 seconds
+                    return;
                 }
                 if (data.success) {
                     setCoursList(data.data);
-                    setFilteredCourses(data.data); // Initialize filteredCourses with the full list
+                    displayAlreadyPlannedCourses(data.data);
                 }
             } catch (error) {
                 console.error(error, error.message);
@@ -90,6 +106,23 @@ export default function Planification({session}) {
                 setErrorVisible(true);
                 setTimeout(() => setErrorVisible(false), 5000); // Hide error after 5 seconds
             }
+        }
+
+        const displayAlreadyPlannedCourses = (fetchedCourses) => {
+            const existingPlanification = getPlanificationForSession(selectedSession);
+            if (existingPlanification) {
+                setSelectedCourses(existingPlanification.coursChoisis);
+                setSummaryOfPlanification(getSummaryOfPlanification(existingPlanification.coursChoisis));
+
+                fetchedCourses = fetchedCourses.map(course => {
+                    const isAlreadyPlanned = existingPlanification.coursChoisis.some(plannedCourse => plannedCourse.courseId === course.courseId);
+                    return isAlreadyPlanned ? {...course, isAdded: true} : course;
+                });
+            } else {
+                setSelectedCourses([]);
+                setSummaryOfPlanification(getSummaryOfPlanification([]));
+            }
+            setFilteredCourses(fetchedCourses);
         }
         if (selectedSession) {
             fetchCourses();
@@ -125,13 +158,130 @@ export default function Planification({session}) {
         setIsDropdownOpen(false);
     }
 
-    const handleAddToPlanification = (cours) => {
-        setSelectedCourses(prevCourses => [...prevCourses, cours]);
+    const handleAddToPlanification = (cours, isAdd) => {
+        let selected = selectedCourses.filter(c => c.courseId !== cours.courseId);
+        if (isAdd) {
+            selected = [...selected, cours];
+        }
+        setSelectedCourses(selected);
+
+        setSummaryOfPlanification(getSummaryOfPlanification(selected));
+    }
+
+    const HandleCheckEligibility = async (selectedCourses) => {
+
+        const actionBody = {
+            courseIds: selectedCourses.map(course => course.courseId),
+            gpa: getAverageGPA(),
+            totalCredits: getTotalCredits(),
+            completedCourses: getCoursReussis(),
+            programId: getProgramId()
+        }
+
+        try {
+            const res = await fetch(`${baseUrl}/planification/eligibility`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(actionBody)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                // get the error message
+                const errMessageObj = getPrerequisitesErrorMessage(data.data);
+
+                if (errMessageObj.isError) {
+                    setErrorVisible(true);
+                    setErrorMessage(errMessageObj.message);
+                } else {
+                    setInfoMessage("Tous les cours sont éligibles. Sauvegarde de la planification...");
+                    savePlanification();
+                    setTimeout(() => setInfoMessage(""), 5000); // Clear info message after 5 seconds
+                }
+            }
+        } catch (error) {
+            console.error("Error checking eligibility:", error);
+        }
+    }
+
+    const getSummaryOfPlanification = (selectedCourses) => {
+        if (!selectedCourses || selectedCourses.length === 0) {
+            return {
+                plannedCourses: [],
+                plannedCredits: 0
+            };
+        }
+        const summaryOfPlanification = {
+            plannedCourses: selectedCourses.map(course => course.courseId),
+            plannedCredits: selectedCourses.reduce((sum, course) => sum + course.credits, 0)
+        };
+
+        return summaryOfPlanification;
+    }
+
+    const confirmPlanification = async () => {
+        await HandleCheckEligibility(selectedCourses);
+    }
+
+    const savePlanification = () => {
+        const existingPlanification = getPlanificationForSession(selectedSession);
+        if (existingPlanification) {
+            const nonConflictingCourses = existingPlanification.coursChoisis.filter(existingCourse =>
+                !selectedCourses.some(newCourse => newCourse.courseId === existingCourse.courseId)
+            );
+
+            const selectedCoursesToAdd = selectedCourses.map(course => ({
+                id: course.id,
+                groupeName: course.groupeName,
+                courseId: course.courseId,
+                courseName: course.courseName,
+                credits: course.credits,
+                professeurs: course.professeurs
+            }));
+            const updatedPlanification = {
+                ...existingPlanification,
+                coursChoisis: [...nonConflictingCourses, ...selectedCoursesToAdd],
+                estConfirme: true
+            };
+            saveOnePlanification(updatedPlanification);
+        } else {
+            const planification = {
+                session: selectedSession,
+                sessionDesc: getSessionDescription(selectedSession),
+                coursChoisis: selectedCourses.map(course => ({
+                    id: course.id,
+                    groupeName: course.groupeName,
+                    courseId: course.courseId,
+                    courseName: course.courseName,
+                    credits: course.credits,
+                    professeurs: course.professeurs
+                })),
+                estConfirme: true
+            };
+            saveOnePlanification(updatedPlanification);
+        }
+    }
+    const getPrerequisitesErrorMessage = (resBody) => {
+        let isError = false;
+        let message = "Vous ne pouvez pas planifier les cours suivants car vous n'avez pas complété les prérequis:\n";
+        resBody.forEach(prerequisite => {
+            if (prerequisite.prerequisiteCourseIds.length > 0) {
+                isError = true;
+            }
+            message += `Cours: ${prerequisite.courseId}, Prérequis manquants: ${prerequisite.prerequisiteCourseIds.join(", ")}\n`;
+        });
+
+        return {
+            isError,
+            message
+        };
     }
 
     return (
         <div id="planning-box">
             {errorVisible && <MessageBox errorMessage={errorMessage} isErrorMessage={true} onClose={() => setErrorVisible(false)}/>}
+            {infoMessage != "" && <MessageBox errorMessage={infoMessage} isErrorMessage={false} onClose={() => setInfoMessage("")}/>}
             <div id="planning-header">
                 <div className={"flex flex-row justify-between items-center"}>
                     <h3>Planification pour session:&nbsp; </h3>
@@ -159,9 +309,13 @@ export default function Planification({session}) {
                     <CoursesList coursList={filteredCourses} handleAddToPlanification={handleAddToPlanification} />
                 </div>
                 <div id="planning-results">
-                    <div id="block-view"></div>
+                    <div id="planning-summary">
+                        <PlannificationResume resumeObj={summaryOfPlanification} confirmPlanification={confirmPlanification} />
+                    </div>
+                    <div id="block-view">
+                        <DetailOfBlocks selectedCourseCodes={selectedCourses.map(course => course.courseId)} isPlanning={true}/>
+                    </div>
                     <div id="schedual-view"> not sure to keep</div>
-                    <div id="planning-summary"></div>
                 </div>
 
             </div>

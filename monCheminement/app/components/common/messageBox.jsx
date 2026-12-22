@@ -1,5 +1,6 @@
 import {faXmark} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import "./common.css";
 
 export default function MessageBox({ errorMessage, isErrorMessage, onClose }) {
     const handleClose = () => {
@@ -8,9 +9,9 @@ export default function MessageBox({ errorMessage, isErrorMessage, onClose }) {
         }
     };
     return (
-        <div className={`message-box h-10 ${isErrorMessage ? "error-message" : "info-message"}`}>
+        <div className={`message-box ${isErrorMessage ? "error-message" : "info-message"}`}>
             <p className={isErrorMessage ? "text-red-500" : "text-blue-500"}>{errorMessage}</p>
-            <div onClick={handleClose}>
+            <div className={"message-close"} onClick={handleClose}>
                 <FontAwesomeIcon icon={faXmark} style={isErrorMessage ? { color: "red" } : { color: "blue" }} />
             </div>
         </div>

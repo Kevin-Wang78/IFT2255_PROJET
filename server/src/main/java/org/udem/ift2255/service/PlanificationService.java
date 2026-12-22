@@ -1,6 +1,7 @@
 package org.udem.ift2255.service;
 
 import org.udem.ift2255.DTO.GroupeCoursDTO;
+import org.udem.ift2255.DTO.PrerequisiteDTO;
 import org.udem.ift2255.DTO.ProgramBaseDTO;
 import org.udem.ift2255.DTO.ProgramDetailDTO;
 import org.udem.ift2255.config.ConfigLoader;
@@ -306,8 +307,6 @@ public class PlanificationService {
     public ProgramDetailDTO getProgramDetail(String programId) {
         String url = apiUrl + "/programs/" + programId + "?response_level=full&include_courses_detail=true";
 
-        IO.println("Fetching program details from URL: " + url); // Debugging line
-
         try {
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
@@ -460,7 +459,56 @@ public class PlanificationService {
         } catch (Exception e) {
             return List.of();
         }
+    }
 
+    public List<String> checkEligibility(String coursesId,
+                                         double gpa,
+                                         int totalCredits,
+                                         List<String> completedCourses,
+                                         String programId) {
+        String url = apiUrl + "/courses/" + coursesId + "/eligibility";
 
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            String requestBody = String.format("""
+                    {
+                        "gpa": %.2f,
+                        "total_credits": %d,
+                        "completed_courses": %s,
+                        "program_id": "%s"
+                    }
+                    """, gpa, totalCredits, new ObjectMapper().writeValueAsString(completedCourses), programId);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url)).POST(HttpRequest.BodyPublishers.ofString(requestBody))
+                    .header("Content-Type", "application/json")
+                    .build();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(response.body());
+
+            List<JsonNode> resultList = mapper.convertValue(root.path("missing_courses"), new TypeReference<List<JsonNode>>() {});
+
+            List<String> missingCourses = new ArrayList<>();
+            resultList.forEach(course -> {
+                if (!course.isNull()) {
+                    missingCourses.add(course.asString());
+                }
+            });
+            return missingCourses;
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    public List<PrerequisiteDTO> checkEligibilities(List<String> strings, double gpa, int i, List<String> strings1, String s) {
+        List<PrerequisiteDTO> eligibleCourses = new ArrayList<>();
+        for (String courseId : strings) {
+            List<String> missingCourses = checkEligibility(courseId, gpa, i, strings1, s);
+            if (!missingCourses.isEmpty()) {
+                eligibleCourses.add(new PrerequisiteDTO(courseId, missingCourses));
+            }
+        }
+        return eligibleCourses;
     }
 }

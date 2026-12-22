@@ -29,11 +29,11 @@
 #schedual-view {
     @apply h-1/3
 }
-#planning-results div {
+#planning-results > div {
     @apply w-full border-box;
 }
 #planning-summary {
-    @apply h-10
+    @apply h-18 px-3
 }
 
 h3 {
@@ -56,4 +56,8 @@ input:focus {
 }
 .my-planification-card:hover {
     @apply bg-gray-100;
+}
+
+.add-course {
+    @apply border-b-blue-500
 }

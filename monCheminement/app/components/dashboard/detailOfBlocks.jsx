@@ -3,7 +3,7 @@ import {getCoursReussis, getOrientation, getPlannedCourses, getProgramId} from "
 import MessageBox from "~/components/common/messageBox.jsx";
 import BlocCard from "~/components/dashboard/blocCard.jsx";
 
-export default function DetailOfBlocks() {
+export default function DetailOfBlocks({selectedCourseCodes, isPlanning}) {
 
   const [mounted, setMounted] = useState(false);
   const [programId, setProgramId] = useState(null);
@@ -12,8 +12,7 @@ export default function DetailOfBlocks() {
   const [plannedCourses, setPlannedCourses] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [programDetails, setProgramDetails] = useState(null);
-  const [blocsObligatoire, setBlocsObligatoire] = useState([]);
-  const [orientationBlocs, setOrientationBlocs] = useState([]);
+  const [blocs, setBlocs] = useState([]);
   const baseUrl = import.meta.env.VITE_BASE_URL;
 
   useEffect(() => {
@@ -45,8 +44,9 @@ export default function DetailOfBlocks() {
         const manditoryBlocs = Array.isArray(data.data.blocsObligatoire) ? data.data.blocsObligatoire : [];
         const filteredOrientationBlocs = Array.isArray(data.data.orientations) ? data.data.orientations.filter((e) => orientationFilter(e.title, orientationTitle)) : [];
         const orientationBlocs = filteredOrientationBlocs.length > 0 ? filteredOrientationBlocs[0].blocs : [];
-        setBlocsObligatoire(addPlanifiedCoursesToBlocs(manditoryBlocs));
-        setOrientationBlocs(addPlanifiedCoursesToBlocs(orientationBlocs));
+
+        const newPlannedCourses = plannedCourses.concat(selectedCourseCodes);
+        setBlocs(addPlanifiedCoursesToBlocs(manditoryBlocs.concat(orientationBlocs), newPlannedCourses));
         setProgramDetails(data);
       } catch (error) {
         console.error("Error fetching program details:", error);
@@ -61,7 +61,16 @@ export default function DetailOfBlocks() {
   }, [programId, orientationName]);
 
 
-  const addPlanifiedCoursesToBlocs = (blocs) => {
+  useEffect(() => {
+    // make sure async process
+    setPlannedCourses(prevPlannedCourses => {
+      const updatedPlannedCourses = new Set([...prevPlannedCourses, ...selectedCourseCodes]);
+      return Array.from(updatedPlannedCourses);
+    });
+    updateBlocsWithPlannedCourses(selectedCourseCodes, plannedCourses.concat(selectedCourseCodes));
+  }, [selectedCourseCodes]);
+
+  const addPlanifiedCoursesToBlocs = (blocs, plannedCourses) => {
     if (!blocs || blocs.length === 0) return [];
 
     return blocs.map(bloc => {
@@ -85,17 +94,18 @@ export default function DetailOfBlocks() {
     return title.toLowerCase() == targetTitle.toLowerCase();
   }
 
+  const updateBlocsWithPlannedCourses = (plannedCourses) => {
+    setBlocs(prevBlocs => addPlanifiedCoursesToBlocs(prevBlocs, plannedCourses));
+  }
+
   return (
       <>
         <div className={"h-full w-full"}>
-          <div className={"h3"}>Détail des blocs ({programId})</div>
+          <div className={"h3 " + (isPlanning ? "hidden" : "")}>Détail des blocs ({programId})</div>
           <div >Orientation: {orientationName}</div>
           <div id={"blocs-container"}>
-            {blocsObligatoire.map((bloc, index) => (
-                <BlocCard key={index} bloc={bloc} />
-            ))}
-            {orientationBlocs.map((bloc, index) => (
-                <BlocCard key={index} bloc={bloc} />
+            {blocs.map((bloc, index) => (
+              <BlocCard key={bloc.id} bloc={bloc} isPlanning={isPlanning} />
             ))}
           </div>
 

@@ -116,6 +116,14 @@ export function getPlannedCourses() {
     return courses;
 }
 
+export function getPlanificationForSession(session) {
+    const planification = getMyPlanification();
+    if (!planification) return null;
+
+    const planificationForSession = planification.find(p => p.session === session);
+    return planificationForSession || null;
+}
+
 export function saveOnePlanification(planification) {
     try {
         const planifications = getMesPlanifications();
@@ -130,3 +138,24 @@ export function saveOnePlanification(planification) {
         console.error("Error saving one planification to local storage:", e);
     }
 }
+
+export function getAverageGPA() {
+    try {
+        // todo : calculate average GPA from local storage, based on the grades in the transcript (releve)
+        return 2.5; // test only
+    } catch (e) {
+        console.error("Error calculating average GPA from local storage:", e);
+        return null;
+    }
+}
+
+export function getTotalCredits() {
+    try {
+        // todo : calculate total credits from local storage, based on the courses in the transcript (releve)
+        return 12; // test only
+    } catch (e) {
+        console.error("Error calculating total credits from local storage:", e);
+        return 0;
+    }
+}
+

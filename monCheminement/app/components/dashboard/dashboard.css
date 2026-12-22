@@ -14,7 +14,7 @@
      @apply p-2 w-1/4
  }
 .carte-bloc {
-    @apply bg-white rounded-lg p-4 border border-gray-300 px-2 ;
+    @apply bg-white rounded-lg p-4 border border-gray-300 px-2 gap-3 flex flex-col justify-start;
 }
 
 .carte-obligatoires {
