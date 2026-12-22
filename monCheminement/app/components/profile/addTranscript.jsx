@@ -494,9 +494,10 @@ export default function AddTranscript() {
                             <section className="infosSoumettre">
                                 <button
                                     id="bouton-dashboard"
-                                    type="submit"
+                                    type="button"
+                                    onClick={() => navigate("/dashboard")}
                                 >
-                                    Continuer
+                                Continuer
                                 </button>
                                                     
                                 {ajout && 
