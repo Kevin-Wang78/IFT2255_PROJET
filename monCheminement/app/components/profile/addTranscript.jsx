@@ -74,7 +74,8 @@ export default function AddTranscript() {
                 );
 
                 if (!res.ok){
-                    console.log("releve existe : " + releveExiste);
+                    //importe peu si releve existe ou non
+                    // console.log("releve existe : " + releveExiste);
                 } else {
                     const returnData = await res.json();
                     // console.log("viewTranscript :", returnData.data);
@@ -166,14 +167,16 @@ export default function AddTranscript() {
         setMatricule(releve.id);
         setSelectedId(releve.programme);
 
-        for (let i=0 ; i<releve.cours.length ; i++){
-            const rows = releve.cours.map((c, i) => ({
-                nomCours: c.nom,
-                codeCours : c.code,
-                credit : c.credit,
-                note : releve.notes[i],
-            }));
-            setCours(rows);
+        if (!(releve.cours == null)){
+            for (let i=0 ; i<releve.cours.length ; i++){
+                const rows = releve.cours.map((c, i) => ({
+                    nomCours: c.nom,
+                    codeCours : c.code,
+                    credit : c.credit,
+                    note : releve.notes[i],
+                }));
+                setCours(rows);
+            }
         }
         setGPA(releve.gpa);
     }
@@ -334,13 +337,12 @@ export default function AddTranscript() {
 
                                 {/* {ajout && <p>{existant.length} cours déjà dans le relevé.</p>} */}
                                 {/* {!ajout && existant.length>0 && <p>Relevé récupéré. Les cours déjà enregistrés seront revérifiés avant la sauvegarde.</p>} */}
-                                {ajout && restaurerLignesReleve(existant).some(c=>!c.verifie) && 
-                                <p className="transcript-erreur">Votre ancien relevé doit être complété. 
+                                {/* {ajout && restaurerLignesReleve(existant).some(c=>!c.verifie) &&  */}
+                                {/* <p className="transcript-erreur">Votre ancien relevé doit être complété. 
                                     <button type="button" disabled={busy} onClick={()=>navigate("/profile/addTranscript")}>
                                         Compléter mon relevé
                                     </button>
-                                </p>}
-
+                                </p>} */}
 
                                 {cours.map((c, index) => (
                                     <div key={index}>
@@ -376,7 +378,7 @@ export default function AddTranscript() {
                                                     disabled={busy}
                                                     onChange={(e) => {
                                                         modifierCours(index, "codeCours", e);
-                                                        changer(c.id,{code:e.target.value,nom:"",credits:"",verifie:false,erreur:""})
+                                                        // changer(c.id,{code:e.target.value,nom:"",credits:"",verifie:false,erreur:""})
                                                     }}
                                                     placeholder="IFT2255"
                                                 />

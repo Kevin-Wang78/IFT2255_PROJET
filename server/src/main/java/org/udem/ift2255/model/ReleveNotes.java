@@ -51,7 +51,7 @@ public class ReleveNotes {
 
     public static void createInstance(ReleveNotes releve){
         if (instance != null) {
-            System.out.print("changing releve de notes...");
+            // System.out.print("changing releve de notes...");
         }
         
         instance = releve;
@@ -138,7 +138,11 @@ public class ReleveNotes {
      * @return set des cours reussis
      */
     public Set<Cours> getCoursSet(){
-        return coursReussis.keySet();
+
+        if (coursReussis != null ) {
+            return coursReussis.keySet();
+        }
+        return null;
     }
 
     /**
@@ -148,10 +152,13 @@ public class ReleveNotes {
     public int getCreditsTotal(){
         int creditsTotal = 0;
 
-        for (Cours cours : getCoursSet()){
-            creditsTotal += cours.getCredit();
+        if (instance != null && getCoursSet() != null){
+            for (Cours cours : getCoursSet()){
+                creditsTotal += cours.getCredit();
+            }
         }
         
+
         return creditsTotal;
     }
 
@@ -236,27 +243,35 @@ public class ReleveNotes {
         if (instance == null){
             System.err.println("releve de notes introuvable, aucun cours");
             return null;
+            }    
+        
+        if (!(instance.getCoursSet() == null)) {
+            ArrayList<Cours> liste = new ArrayList<>();
+            for (Cours c : instance.getCoursSet()){
+                liste.add(c);
+            }
+            return liste;
         }
-
-        ArrayList<Cours> liste = new ArrayList<>();
-        for (Cours c : instance.getCoursSet()){
-            liste.add(c);
-        }
-
-        return liste;
+        return null;
     }
 
     public ArrayList<String> getNotes(){
+
         if (instance == null){
             System.err.println("releve notes introuvable, aucune notes");
             return null;
-        }
+        }    
         
-        ArrayList<String> liste = new ArrayList<>();
-        for (Cours c : instance.getCoursSet()){
-            liste.add(getNote(c));
+        
+        
+        if (instance.getCoursSet() != null){
+            ArrayList<String> liste = new ArrayList<>();
+            for (Cours c : instance.getCoursSet()){
+                liste.add(getNote(c));
+            }
+            return liste;
         }
-        return liste;
+        return null;
     }
 
     public float getGpa() {
