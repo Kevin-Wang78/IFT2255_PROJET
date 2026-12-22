@@ -88,6 +88,10 @@ public class Main {
                     path("/getTranscript", () -> {
                         get(utilisateurController::getTranscript);
                     });
+                    path("/uploadTranscript", () -> {
+                        post(utilisateurController::uploadTranscript);
+                    });
+
                 });
             });
 

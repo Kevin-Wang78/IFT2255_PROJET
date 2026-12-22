@@ -40,8 +40,30 @@ export default function viewTranscript() {
     }, []);
 
 
-    function downloadTranscript(p) {
+    function downloadTranscript() {
+        if (releve==null) {
+            console.log("Rien à télécharger");
+        }
 
+        let contentReleve = JSON.stringify(releve, null, 2);
+        let filename="releve.json";
+        let type = "application/json";
+
+        downloadBlob(contentReleve, filename, type);
+    }
+
+    function downloadBlob(content, filename, type){
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        URL.revokeObjectURL(url);
     }
 
 
@@ -90,7 +112,7 @@ export default function viewTranscript() {
                             <h1 className=""> Relevé de notes </h1>
                             <div className="headerButtonGrid">
                                 <button className="headerButtonSingle" type="button" onClick = {() => navigate("/profile/addTranscript")}> Modifier</button>
-                                <button className="headerButtonSingle" type="button" onClick = {() => downloadTranscript(profile)}> Télécharger</button>
+                                <button className="headerButtonSingle" type="button" onClick = {downloadTranscript}> Télécharger</button>
                             </div>
                         </header>
 

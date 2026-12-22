@@ -3,8 +3,8 @@ export default function News() {
     <div className="news-wrapper flex-1">
       <section className="news-card" style={{ alignItems: "flex-start" }}>
         <h2>Nouvelles &amp; À faire</h2>
-        <h3>Stages</h3>
-        <h3>Stage 01</h3>
+        <h3><b>Stages</b></h3>
+        <h3><b>Stage 01</b></h3>
         <ul style={{ listStyleType: "disc", paddingLeft: "30px", textAlign: "left" }}>
           <li>Stage chez TD Canada</li>
           <li>Stage proposant différents types de postes dépendamment de vos intérêts.</li>
@@ -27,7 +27,7 @@ export default function News() {
         >
         Postuler
         </button>
-        <h3>Stage 02</h3>
+        <h3><b>Stage 02</b></h3>
         <ul style={{ listStyleType: "disc", paddingLeft: "30px", textAlign: "left" }}>
           <li>Stage chez MJ King</li>
           <li>Stage proposant différents types de postes selon vos connaissances.</li>
@@ -50,6 +50,13 @@ export default function News() {
         >
         Postuler
         </button>
+        <h3><b>Calendrier scolaire</b></h3>
+        <label htmlFor="dateEvenement">Date</label>
+        <input
+            type="date"
+            id="dateEvenement"
+            name="dateEvenement"
+        />
         
       </section>
     </div>

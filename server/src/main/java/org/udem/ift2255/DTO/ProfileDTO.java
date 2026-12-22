@@ -5,19 +5,19 @@ import java.util.ArrayList;
 import org.udem.ift2255.model.Cours;
 import org.udem.ift2255.model.ReleveNotes;
 
-public record ProfileDTO (String nomPrincipal, String nomFamille, String id, String programme, ArrayList<Cours> coursSuivis, ArrayList<String> noteObtenues, float gpa){
+public record ProfileDTO (String nomPrincipal, String nomFamille, String id, String programme, ArrayList<Cours> cours, ArrayList<String> notes, float gpa){
     
-    public static ProfileDTO createProfile(String nomPrincipal, String nomFamille, String id, String programme, ArrayList<Cours> coursSuivis, ArrayList<String> noteObtenues, float gpa) {
-        if (nomPrincipal == null || nomFamille == null || id == null || programme == null || coursSuivis == null || noteObtenues == null) {
+    public static ProfileDTO createProfile(String nomPrincipal, String nomFamille, String id, String programme, ArrayList<Cours> cours, ArrayList<String> notes, float gpa) {
+        if (nomPrincipal == null || nomFamille == null || id == null || programme == null || cours == null || notes == null) {
             System.out.println("Invalid profile data: one or more fields are null");
             return null;
         }
 
-        if (coursSuivis.size() != noteObtenues.size()) {
+        if (cours.size() != notes.size()) {
             System.err.println("Mauvais format pour releve de notes");
             return null;
         }
-        ProfileDTO profile = new ProfileDTO(nomPrincipal, nomFamille, id, programme, coursSuivis, noteObtenues, gpa);
+        ProfileDTO profile = new ProfileDTO(nomPrincipal, nomFamille, id, programme, cours, notes, gpa);
         ReleveNotes.createInstance(ProfileDTO.toEntity(profile));
 
         return profile;
@@ -29,7 +29,7 @@ public record ProfileDTO (String nomPrincipal, String nomFamille, String id, Str
             return null;
         }
         
-        return ReleveNotes.createProfile(profile.nomPrincipal(), profile.nomFamille(), profile.id(), profile.programme(), profile.coursSuivis(), profile.noteObtenues(), profile.gpa());
+        return ReleveNotes.createProfile(profile.nomPrincipal(), profile.nomFamille(), profile.id(), profile.programme(), profile.cours(), profile.notes(), profile.gpa());
     }
 
     public static ProfileDTO toDTO(ReleveNotes releve){
@@ -38,11 +38,11 @@ public record ProfileDTO (String nomPrincipal, String nomFamille, String id, Str
             return null;
         }
 
-        return new ProfileDTO(releve.getNomPrincipal(), releve.getNomFamille(), releve.getId(), releve.getProgramme(), releve.getCours(), releve.getNotes(), releve.getGpa());
+        return ProfileDTO.createProfile(releve.getNomPrincipal(), releve.getNomFamille(), releve.getId(), releve.getProgramme(), releve.getCours(), releve.getNotes(), releve.getGpa());
     }
 
     public static ProfileDTO getInstance(){
-        System.out.println("instanced");
+        // System.out.println("instanced");
         return toDTO(ReleveNotes.getInstance());
     }
 
