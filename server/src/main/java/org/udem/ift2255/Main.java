@@ -74,6 +74,9 @@ public class Main {
                     path("/schedules", () -> {
                         post(planificationController::getScheduleList);
                     });
+                    path("/program/{programId}", () -> {
+                        get(planificationController::getProgramDetail);
+                    });
                 });
             });
 
@@ -85,7 +88,6 @@ public class Main {
                     path("/getTranscript", () -> {
                         get(utilisateurController::getTranscript);
                     });
-                    
                 });
             });
 

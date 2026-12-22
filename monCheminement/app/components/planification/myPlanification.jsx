@@ -35,7 +35,6 @@ export default function MyPlanification () {
 
     const modifyPlanification = (session) => {
         navigate("/dashboard/planification/", { state: { session: session } });
-
     }
 
     return (

@@ -7,6 +7,7 @@ import CoursDetail from "~/components/planification/coursDetail.jsx";
 import {useState} from "react";
 
 export default function CoursInfoBref({cours, addToPlanification}) {
+
     const [isDetailVisible, setIsDetailVisible] = useState(false);
     const handleAddToPlanification = () => {
         addToPlanification(cours);
@@ -21,7 +22,7 @@ export default function CoursInfoBref({cours, addToPlanification}) {
     }
     // if hover time for more than 1 seconds, show a popup with more info about the cours
     return (
-        <div className={"flex flex-col justify-between border-2 border-gray-300 rounded-lg p-2 m-2"}>
+        <div className={"flex flex-col justify-between border-2 border-gray-300 rounded-lg p-2 m-2 hover:bg-neutral-100 transition-shadow duration-300"}>
             <div className={"flex flex-row justify-between items-center px-2"}>
                 <div>{cours.courseId}</div>
                 <div>Crédits: {cours.credits}</div>

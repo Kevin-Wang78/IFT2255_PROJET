@@ -8,8 +8,15 @@ import MessageBox from "~/components/common/messageBox.jsx";
 import {faAngleDown} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import initializeTestData from "~/utils/testData.js";
-
+import {useLocation} from "react-router";
 export default function Planification({session}) {
+
+    const location = useLocation();
+    const sessionInLocation = location.state?.session;
+
+    if (sessionInLocation) {
+        session = sessionInLocation;
+    }
 
     const baseUrl = import.meta.env.VITE_BASE_URL;
     const [sessionList, setSessionList] = useState([]);

@@ -2,6 +2,7 @@ package org.udem.ift2255.service;
 
 import org.udem.ift2255.DTO.GroupeCoursDTO;
 import org.udem.ift2255.DTO.ProgramBaseDTO;
+import org.udem.ift2255.DTO.ProgramDetailDTO;
 import org.udem.ift2255.config.ConfigLoader;
 import org.udem.ift2255.model.*;
 
@@ -14,9 +15,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -24,6 +23,9 @@ import java.time.LocalTime;
 public class PlanificationService {
     private final static String apiUrl = ConfigLoader.API_URL;
     private final  CommentaireService commentaireService;
+
+    private final String MANDITORY_SEGMENT_ID = "segment 01"; // segment obligatoire pour tous les programmes
+
 
     public PlanificationService(CommentaireService commentaireService) {
         this.commentaireService = commentaireService;
@@ -299,5 +301,166 @@ public class PlanificationService {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public ProgramDetailDTO getProgramDetail(String programId) {
+        String url = apiUrl + "/programs/" + programId + "?response_level=full&include_courses_detail=false";
+
+        IO.println("Fetching program details from URL: " + url); // Debugging line
+
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url)).build();
+
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(response.body());
+
+            String id = root.path("id").asString();
+            String name = root.path("name").asString();
+            List<JsonNode> segments = mapper.convertValue(root.path("segments"), new TypeReference<List<JsonNode>>() {});
+            List<JsonNode> paths = mapper.convertValue(root.path("paths"), new TypeReference<List<JsonNode>>() {});
+            List<JsonNode> courses = mapper.convertValue(root.path("courses"), new TypeReference<List<JsonNode>>() {});
+
+
+            List<CoursBref> coursList = new ArrayList<>();
+            List<String> courseCodesList = new ArrayList<>();
+            courses.forEach(course -> {
+                if (course.isObject()) {
+                    String courseId = course.path("id").asString();
+                    int credits = course.path("credits").asInt();
+                    coursList.add(new CoursBref(courseId, credits));
+                } else {
+                    courseCodesList.add(course.asString());
+                }
+            });
+
+            if (coursList.isEmpty() && !courseCodesList.isEmpty()) {
+                // query again to get course details for the missing courses
+                List<Map<String, Integer>> courseCreditsList = getCourseCredits(courseCodesList);
+                courseCreditsList.forEach(courseCreditsMap -> {
+                    courseCreditsMap.forEach((courseId, credits) -> {
+                        coursList.add(new CoursBref(courseId, credits));
+                    });
+                });
+            }
+
+            Map<String, List<String>> pathMap = new HashMap<>();
+            paths.forEach(path -> {
+                if (!path.isNull()) {
+                    String title = path.path("title").asString();
+                    List<String> segmentIds = new ArrayList<>();
+                    path.path("segments").forEach(segment -> {
+                        if (!segment.isNull()) {
+                            segmentIds.add(segment.asString());
+                        }
+                    });
+                    pathMap.put(title, segmentIds);
+                }
+            });
+
+
+            Map<String, List<Bloc>> segmentMap = new HashMap<>();
+            segments.forEach(segment -> {
+                if (!segment.isNull()) {
+                    String segmentId = segment.path("id").asString();
+                    List<JsonNode> blocs = mapper.convertValue(segment.path("blocs"), new TypeReference<List<JsonNode>>() {});
+                    List<Bloc> blocListForSegment = new ArrayList<>();
+                    blocs.forEach(bloc -> {
+                        if (!bloc.isNull()) {
+                            String blocId = bloc.path("id").asString();
+                            String blocName = bloc.path("name").asString();
+                            String blocType = bloc.path("type").asString();
+                            int maxCredits = bloc.path("max").asInt();
+                            int minCredits = bloc.path("min").asInt();
+                            List<String> courseCodes = new ArrayList<>();
+                            bloc.path("courses").forEach(courseCode -> {
+                                if (!courseCode.isNull()) {
+                                    courseCodes.add(courseCode.asString());
+                                }
+                            });
+                            List<CoursBref> coursListForBloc = new ArrayList<>();
+                            courseCodes.forEach(courseCode -> {
+                                CoursBref cours = coursList.stream().filter(c -> c.getCode().equals(courseCode)).findFirst().orElse(null);
+                                if (cours != null) {
+                                    coursListForBloc.add(cours);
+                                }
+                            });
+                            Bloc blocObj = new Bloc(blocId, blocName, blocType, maxCredits, minCredits, coursListForBloc);
+                            blocListForSegment.add(blocObj);
+                        }
+                    });
+                    segmentMap.put(segmentId, blocListForSegment);
+                }
+            });
+
+
+            // assemble the final Programme object
+            List<Bloc> blocsObligatoire = new ArrayList<>();
+            List<Orientation> orientationList = new ArrayList<>();
+
+            // bloc obligatoire
+            segmentMap.keySet().forEach(segmentId -> {
+                if (segmentId.equals(MANDITORY_SEGMENT_ID)) {
+                    blocsObligatoire.addAll(segmentMap.get(segmentId));
+                }
+            });
+            segmentMap.remove(MANDITORY_SEGMENT_ID);
+
+            // orientations
+            pathMap.keySet().forEach(title -> {
+                List<String> segmentIds = pathMap.get(title);
+                List<Bloc> blocListForOrientation = new ArrayList<>();
+                segmentIds.forEach(segmentId -> {
+                    if (segmentMap.containsKey(segmentId)) {
+                        blocListForOrientation.addAll(segmentMap.get(segmentId));
+                    }
+                });
+                Orientation orientation = new Orientation();
+                orientation.setNom(title);
+                orientation.setBlocs(blocListForOrientation);
+                orientationList.add(orientation);
+            });
+
+            Programme programme = new Programme(id, name,
+                    blocsObligatoire, orientationList);
+
+            return ProgramDetailDTO.fromEntity(programme);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private List<Map<String, Integer>> getCourseCredits(List<String> coursesCodes) {
+
+       String url = apiUrl + "/courses?limit=500&skip=0&logicop=and&courses_sigle=" + String.join("%2C%20", coursesCodes) + "&include_schedule=false&response_level=min";
+
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url)).build();
+
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(response.body());
+            List<JsonNode> resultList = mapper.convertValue(root, new TypeReference<List<JsonNode>>() {});
+
+            List<Map<String, Integer>> courseCreditsList = new ArrayList<>();
+            resultList.forEach(course -> {
+                if (!course.isNull()) {
+                    String courseId = course.path("id").asString();
+                    int credits = course.path("credits").asInt();
+                    Map<String, Integer> courseCreditsMap = new HashMap<>();
+                    courseCreditsMap.put(courseId, credits);
+                    courseCreditsList.add(courseCreditsMap);
+                }
+            });
+            return courseCreditsList;
+        } catch (Exception e) {
+            return List.of();
+        }
+
+
     }
 }

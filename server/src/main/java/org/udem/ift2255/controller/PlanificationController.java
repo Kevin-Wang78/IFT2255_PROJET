@@ -2,10 +2,7 @@ package org.udem.ift2255.controller;
 
 import io.javalin.http.Context;
 import org.jetbrains.annotations.NotNull;
-import org.udem.ift2255.DTO.GroupeCoursDTO;
-import org.udem.ift2255.DTO.ProgramBaseDTO;
-import org.udem.ift2255.DTO.QuerySessionCoursDTO;
-import org.udem.ift2255.DTO.SessionDTO;
+import org.udem.ift2255.DTO.*;
 import org.udem.ift2255.model.Commentaire;
 import org.udem.ift2255.model.GroupeCours;
 import org.udem.ift2255.service.CommentaireService;
@@ -114,4 +111,27 @@ public class PlanificationController {
         }
     }
 
+    public void getProgramDetail(Context ctx) {
+        ResultResponse<ProgramDetailDTO> result = new ResultResponse<>();
+        try {
+            String programId = ctx.pathParam("programId");
+            ProgramDetailDTO program = planificationService.getProgramDetail(programId);
+
+            if (program != null) {
+                result.setSuccess(true);
+                result.setData(program);
+                ctx.json(result);
+                ctx.status(200);
+            } else {
+                result.setSuccess(false);
+                result.setMessage("Program not found");
+                ctx.json(result);
+                ctx.status(404);
+            }
+        } catch (Exception e) {
+            result.setSuccess(false);
+            result.setMessage("Error retrieving program: " + e.getMessage());
+            ctx.status(500).json(result);
+        }
+    }
 }
