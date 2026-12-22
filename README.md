@@ -133,6 +133,24 @@ https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%
 1. Ouvrir l'application.
 2. Cliquer sur le bouton permettant de téléverser le relevé de notes.
 3. Vérifier que le relevé est dans le bon format et contient les bonnes informations.
+
+### Chercher un cours et voir son détail
+
+1. Ouvrir l'application.
+2. Téléverser le relevé de notes ou entrer manuellement les données.
+3. Cliquer sur le bouton qui permet de planifier la session.
+4. Dans la barre de recherche, écrire le nom du cours en question.
+5. Cliquer sur le cours en question pour voir son détail.
+
+### Ajouter un cours à une session
+
+1. Ouvrir l'application.
+2. Téléverser le relevé de notes ou entrer manuellement les données.
+3. Cliquer sur le bouton qui permet de planifier la session.
+4. Sélectionner un cours.
+5. Vérifier les prérequis.
+6. Vérifier les horaires.
+7. Ajouter le cours.
    
 ---
 
