@@ -9,7 +9,7 @@ export default function CurrentDetails () {
             </div>
 
             <div className="flex-1 h-full test-border">
-                <DetailOfBlocks/>
+                <DetailOfBlocks selectedCourseCodes={[]}/>
             </div>
         </div>
     )
