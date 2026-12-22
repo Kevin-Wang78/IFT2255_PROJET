@@ -47,7 +47,9 @@ export function Welcome() {
         return;
       }
 
+
       // console.log("Accepted:", data.data);
+      navigate("/profile/viewTranscript");
     } catch (err) {
       setError("server not reached");
     }
