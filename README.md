@@ -1,5 +1,6 @@
 
 ![Java 25](https://img.shields.io/badge/Java-25-orange)
+![SQLite](https://img.shields.io/badge/SQLite-Database-blue)
 
 # MonCheminement - Plateforme Personnalisée de Planification des Études 
 
@@ -99,10 +100,29 @@ Notre projet utilise les variables d'environnement ci-dessous pour configurer le
 ## Diagrammes de séquence 
 
 Les diagrammes de séquence réalisés à l'aide de l'application de dessin de graphiques draw.io se trouvent dans les liens suivants :
-* https://app.diagrams.net/#G1ckXSyt_VhtyMhBzMY8i7CDaklc7dWJsq#%7B%22pageId%22%3A%22ZGg_aO-vlzGxgueuIKAO%22%7D
-* https://app.diagrams.net/#G1f2c5ZfjswK840-lxKCLN90lssi__NJQb#%7B%22pageId%22%3A%22XTQJ9ZXplDrcqsMrMXT9%22%7D
-* https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%22ybvR2RksyO1B8MFdV8N_%22%7D
+* Chercher un cours et voir son détail: https://app.diagrams.net/#G1ckXSyt_VhtyMhBzMY8i7CDaklc7dWJsq#%7B%22pageId%22%3A%22ZGg_aO-vlzGxgueuIKAO%22%7D
+* Ajouter un cours à une session:
+https://app.diagrams.net/#G1f2c5ZfjswK840-lxKCLN90lssi__NJQb#%7B%22pageId%22%3A%22XTQJ9ZXplDrcqsMrMXT9%22%7D
+* Évaluer la difficulté d'un cours avec des commentaires: 
+https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%22ybvR2RksyO1B8MFdV8N_%22%7D
 
+---
+
+## Cas d'utilisation implantés
+
+### Configurer son profil académique
+
+1. Ouvrir l'application.
+2. Accéder à la création du profil.
+3. Entrer les données en lien avec le relevé de notes.
+4. Vérifier que les données entrées sont cohérentes.
+
+### Importer un relevé de notes
+
+1. Ouvrir l'application.
+2. Cliquer sur le bouton permettant de téléverser le relevé de notes.
+3. Vérifier que le relevé est dans le bon format et contient les bonnes informations.
+   
 ---
 
 ## État d'avancement
@@ -121,15 +141,6 @@ Les diagrammes de séquence réalisés à l'aide de l'application de dessin de g
 * Noromihanta Raharinivo Raharison (20312477)
 * Bing Shi (20088703)
 * Kevin Wang (20292635)
-
----
-
-## Répartition des tâches 
-
-* Jimmy Pham : Réalisation des diagrammes des trois niveaux du modèle C4, correction du français dans le rapport, 
-* Noromihanta Raharinivo Raharison : Correction du français dans le rapport, gestion des questions, réalisation des diagrammes de flux d'activité, réalisation des différents tests pour notre système
-* Bing Shi : Conception d'interface, réalisation du diagramme de cas d'utilisation, réalisation des diagrammes de flux d'activité, simplification des fonctionnalités du prototype, réalisation du diagramme de classes, implémentation de l'architecture logicielle
-* Kevin Wang : Grande partie de la rédaction du rapport d'analyse, réalisation d'un des diagrammes de flux d'activité, gestion des questions, réalisation du diagramme de classes, réalisation du modèle de données, début de réalisation de la programmation (frontend)
 
 ---
 
