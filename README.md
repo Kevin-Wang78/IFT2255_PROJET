@@ -52,15 +52,21 @@ Mon cheminement est une plateforme personnalisée qui planifie les études. En e
 
 ### 1. Démarrer le backend
 
-Aller au répertoire `server` et écrire `java -cp "target\classes;target\dependency\*" org.udem.ift2255.Main`
+Aller au répertoire `server` et écrire :
+
+`java -cp "target\classes;target\dependency\*" org.udem.ift2255.Main`
 
 ### 2. Démarrer le frontend
 
-Aller au répertoire `monCheminement` et écrire `npm run dev`
+Aller au répertoire `monCheminement` et écrire :
+
+`npm run dev`
 
 ### 3. Adresse de notre système
 
-Dans un navigateur, ouvrir cette adresse `http://localhost:5173/`
+Dans un navigateur, ouvrir cette adresse :
+
+`http://localhost:5173/`
 
 ---
 
