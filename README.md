@@ -40,9 +40,26 @@ Mon cheminement est une plateforme personnalisée qui planifie les études. En e
    
 ---
 
-## Installation
+## Installation du logiciel
 
-Le prototype est actuellement en cours de développement. Les instructions d'installation et de lancement seront ajoutées dans une prochaine version du projet, lorsque le prototype sera disponible.
+### Prérequis
+
+* Java doit déjà être installé
+* Maven doit déjà être installé
+* Node.js et npm doivent déjà être installés
+* Le fichier de SQLite doit être dans le bon endroit
+
+### 1. Démarrer le backend
+
+Aller au répertoire `server` et écrire `java -cp "target\classes;target\dependency\*" org.udem.ift2255.Main`
+
+### 2. Démarrer le frontend
+
+Aller au répertoire `monCheminement` et écrire `npm run dev`
+
+### 3. Adresse de notre système
+
+Dans un navigatuer, ouvrir cette adresse `http://localhost:5173/`
 
 ---
 
