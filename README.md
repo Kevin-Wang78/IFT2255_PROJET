@@ -59,7 +59,7 @@ Aller au répertoire `monCheminement` et écrire `npm run dev`
 
 ### 3. Adresse de notre système
 
-Dans un navigatuer, ouvrir cette adresse `http://localhost:5173/`
+Dans un navigateur, ouvrir cette adresse `http://localhost:5173/`
 
 ---
 
