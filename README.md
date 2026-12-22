@@ -52,15 +52,37 @@ Mon cheminement est une plateforme personnalisée qui planifie les études. En e
 
 ### 1. Démarrer le backend
 
-Aller au répertoire `server` et écrire `java -cp "target\classes;target\dependency\*" org.udem.ift2255.Main`
+Aller au répertoire `server` et écrire :
+
+`java -cp "target\classes;target\dependency\*" org.udem.ift2255.Main`
 
 ### 2. Démarrer le frontend
 
-Aller au répertoire `monCheminement` et écrire `npm run dev`
+Aller au répertoire `monCheminement` et écrire :
+
+`npm run dev`
 
 ### 3. Adresse de notre système
 
-Dans un navigateur, ouvrir cette adresse `http://localhost:5173/`
+Dans un navigateur, ouvrir cette adresse :
+
+`http://localhost:5173/`
+
+---
+
+## Lancement de tests
+
+### Exécution des tests
+
+Pour exécuter les tests unitaires JUnit dans le conteneur Docker, écrire la commande dans `server` :
+
+`mvn test`
+
+Pour exécuter seulement des tests d'une classe en particulier, écrire :
+
+`mvn -Dtest=NomDeLaClasseTest test`
+
+Remplacer NomDeLaClasseTest par le vrai nom de la classe à tester.
 
 ---
 
@@ -111,6 +133,24 @@ https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%
 1. Ouvrir l'application.
 2. Cliquer sur le bouton permettant de téléverser le relevé de notes.
 3. Vérifier que le relevé est dans le bon format et contient les bonnes informations.
+
+### Chercher un cours et voir son détail
+
+1. Ouvrir l'application.
+2. Téléverser le relevé de notes ou entrer manuellement les données.
+3. Cliquer sur le bouton qui permet de planifier la session.
+4. Dans la barre de recherche, écrire le nom du cours en question.
+5. Cliquer sur le cours en question pour voir son détail.
+
+### Ajouter un cours à une session
+
+1. Ouvrir l'application.
+2. Téléverser le relevé de notes ou entrer manuellement les données.
+3. Cliquer sur le bouton qui permet de planifier la session.
+4. Sélectionner un cours.
+5. Vérifier les prérequis.
+6. Vérifier les horaires.
+7. Ajouter le cours.
    
 ---
 
