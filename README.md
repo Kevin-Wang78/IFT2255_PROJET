@@ -82,19 +82,8 @@ Notre projet utilise les variables d'environnement ci-dessous pour configurer le
 * GitHub : utilisé pour l'hébergement du projet, la gestion des versions et le travail collaboratif.
 * Visual Studio Code : utilisé pour la rédaction et la modification des fichiers de code et de documentation.
 * draw.io : utilisé pour la création des diagrammes de UML du projet.
-* PowerPoint : utilisé pour la conception d'interface
-
----
-
-## Cas d'utilisation implantés 
-
-* Chercher un cours et voir son détail
-* Ajouter un cours à une session 
-* Importer un relevé de notes
-* Évaluer la difficulté d'un cours avec des commentaires
-* Configurer son profil académique 
-* Retirer un cours d'une session
-
+* PowerPoint : utilisé pour la conception d'interface.
+  
 ---
 
 ## Diagrammes de séquence 
@@ -123,16 +112,6 @@ https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%
 2. Cliquer sur le bouton permettant de téléverser le relevé de notes.
 3. Vérifier que le relevé est dans le bon format et contient les bonnes informations.
    
----
-
-## État d'avancement
-
-### À faire
-* Implémenter le frontend.
-* Implémenter le backend avec Spring Boot et Java.
-* Mettre en place la base de données MySQL.
-* Relier les différentes composantes de l'application.
-
 ---
 
 ## Auteurs
