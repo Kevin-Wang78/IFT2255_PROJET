@@ -69,10 +69,13 @@ Dans un navigateur, ouvrir cette adresse `http://localhost:5173/`
 ### Exécution des tests
 
 Pour exécuter les tests unitaires JUnit dans le conteneur Docker, écrire la commande dans `server` :
+
 `mvn test`
 
 Pour exécuter seulement des tests d'une classe en particulier, écrire :
+
 `mvn -Dtest=NomDeLaClasseTest test`
+
 Remplacer NomDeLaClasseTest par le vrai nom de la classe à tester.
 
 ---
