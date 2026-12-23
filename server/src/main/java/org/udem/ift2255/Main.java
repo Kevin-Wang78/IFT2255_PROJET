@@ -22,6 +22,7 @@ import io.javalin.json.JavalinJackson3;
 import org.udem.ift2255.repository.CommentaireRepository;
 import org.udem.ift2255.repository.CoursEvalueRepository;
 import org.udem.ift2255.service.CommentaireService;
+import org.udem.ift2255.service.PlanificationService;
 import org.udem.ift2255.service.PlanifiumClient;
 
 // Pour faire run le backend, juste faire run le Main dans Main.java
@@ -45,7 +46,7 @@ public class Main {
         CommentaireService commentaireService = new CommentaireService(jdbi, commentaireRepository, coursEvalueRepository, catalogue);
         CommentaireController commentaireController = new CommentaireController(commentaireService);
 
-        PlanificationController planificationController = new PlanificationController(commentaireService);
+        PlanificationController planificationController = new PlanificationController( new PlanificationService(commentaireService));
         UtilisateurController utilisateurController = new UtilisateurController();
         SearchController searchController = new SearchController();
 

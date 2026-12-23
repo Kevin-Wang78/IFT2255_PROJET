@@ -16,8 +16,9 @@ import java.util.List;
 public class PlanificationController {
     private final PlanificationService planificationService;
 
-    public PlanificationController(CommentaireService commentaireService) {
-        this.planificationService = new PlanificationService(commentaireService);
+    public PlanificationController(PlanificationService planificationService) {
+        this.planificationService = planificationService;
+//        this.planificationService = new PlanificationService(commentaireService);
     }
 
     public final void getAllPrograms(Context ctx) {
@@ -160,7 +161,12 @@ public class PlanificationController {
             result.setData(eligibleCourses);
             ctx.json(result);
             ctx.status(200);
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
+            result.setSuccess(false);
+            result.setMessage("Validation error: " + e.getMessage());
+            ctx.status(400).json(result);
+            }
+        catch (Exception e) {
             result.setSuccess(false);
             result.setMessage("Error checking eligibility: " + e.getMessage());
             ctx.status(500).json(result);
