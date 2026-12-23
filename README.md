@@ -52,9 +52,11 @@ Mon cheminement est une plateforme personnalisée qui planifie les études. En e
 
 ### 1. Démarrer le backend
 
-Aller au répertoire `server` et écrire :
-
-`java -cp "target\classes;target\dependency\*" org.udem.ift2255.Main`
+1. Ouvrir le fichier `Main.java` qui se situe dans le dossier `server`.
+2. Cliquer sur le bouton Run.
+3. Attendre que le message ci-dessous apparait :
+   
+`Listening on http://localhost:7070/`
 
 ### 2. Démarrer le frontend
 
