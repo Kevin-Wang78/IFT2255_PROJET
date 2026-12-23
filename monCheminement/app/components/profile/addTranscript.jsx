@@ -1,22 +1,23 @@
+import { CLE_PROGRAMME_ID } from "../../utils/browserStorage.js";
 import { useNavigate, useSearchParams } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { conserverReleve, lireReleve, verifierCours, verifierReleve, normaliserCode, restaurerLignesReleve } from "../ratingCourse/ratingApi.js";
+import { chargerReleve, enregistrerReleve, verifierCours, normaliserCode, conserverReleve } from "../ratingCourse/ratingApi.js";
 
 import '/style/createTranscriptStyle.css';
 import './transcriptCatalogue.css';
 import poubelle from "/style/ressources/poubelle.png";
 
 const notes = ["A+","A","A-","B+","B","B-","C+","C","C-","D+","D","E","F"];
-const vide = id => ({id,code:"",nom:"",credits:"",resultat:"",verifie:false,erreur:""});
-const base = import.meta.env.VITE_BASE_URL;
+const vide = () => ({nomCours:"", codeCours:"", credit:"", note:""});
+
 
 export default function AddTranscript() {
     const navigate = useNavigate();
     const [params] = useSearchParams();
-    const ajout = params.get("ajout") === "1";
-    const prochainId = useRef(1);
+    const demandeAjout = params.get("ajout") === "1";
+    const [ajout, setAjout] = useState(false);
     const verrou = useRef(false);
-    const [cours,setCours] = useState([vide(0)]);
+    const [cours,setCours] = useState([vide()]);
     const [existant,setExistant] = useState([]);
     const [charge,setCharge] = useState(false);
     const [erreur,setErreur] = useState("");
@@ -26,11 +27,8 @@ export default function AddTranscript() {
 
     const [nomPrincipal, setNomPrincipal] = useState("");
     const [nomFamille, setNomFamille] = useState("");
-    const [matricule, setMatricule] = useState(0)
+    const [matricule, setMatricule] = useState("")
     const [programs, setPrograms] = useState([]);
-    // const [cours, setCours] = useState([
-    //     { nomCours: "", codeCours: "", note: "", credit: "" }
-    // ]);
     const [gpa, setGPA] = useState("");
 
     const [selectedId, setSelectedId] = useState("");
@@ -66,42 +64,59 @@ export default function AddTranscript() {
       fetchProgrames();
     }, []);
 
-    useEffect( () => {
-        const fetchReleve = async () => {
-            try {
-                const res = await fetch(
-                    apiUrl + "/user/getTranscript"
-                );
-
-                if (!res.ok){
-                    //importe peu si releve existe ou non
-                    // console.log("releve existe : " + releveExiste);
-                } else {
-                    const returnData = await res.json();
-                    // console.log("viewTranscript :", returnData.data);
-                    // setReleve(returnData.data);
-                    loadInformation(returnData.data);
-                }
-            } catch (err) {
-                console.error("fetch failed: ", err);
-            }
-        };
-        fetchReleve();
-    }, []);
-
     useEffect(() => {
-        try {
-            const anciens = lireReleve(sessionStorage,localStorage);
-            setExistant(anciens);
-            if (ajout || !anciens.length) {setCours([vide(0)]);prochainId.current=1;}
-            if (!ajout && anciens.length) {
-                setCours(restaurerLignesReleve(anciens));
-                prochainId.current=anciens.length;
-            }
-        } catch(e) {setErreur(e.message);}
-        finally {setCharge(true);}
-    },[ajout]);
+        let actif = true;
+        setCharge(false);
+        setErreur("");
+        async function fetchReleve() {
+            try {
+                const releve = await chargerReleve(apiUrl);
+                if (!actif) return;
 
+                // Sans relevé, afficher le formulaire complet.
+                if (releve === null) {
+                    loadInformation({}, false);
+                } else {
+                    loadInformation(releve, demandeAjout && Boolean(releve.id));
+                }
+                setCharge(true);
+            } catch (err) {
+                if (actif) setErreur(err.message + " Rechargez la page pour réessayer.");
+            }
+        }
+
+        fetchReleve();
+        return () => { actif = false; };
+    }, [demandeAjout]);
+
+    function loadInformation(releve, ajouter) {
+        setNomPrincipal(releve.nomPrincipal ?? "");
+        setNomFamille(releve.nomFamille ?? "");
+        setMatricule(releve.id ?? "");
+        setSelectedId(releve.programme ?? "");
+        setGPA(releve.gpa ?? "");
+        setAjout(ajouter);
+
+        const anciens = releve.cours ?? [];
+        setExistant(anciens);
+
+        // En mode ajout, garder les anciens cours en dehors du formulaire.
+        if (ajouter || anciens.length === 0) {
+            setCours([vide()]);
+            return;
+        }
+
+        const lignes = [];
+        for (const cours of anciens) {
+            lignes.push({
+                nomCours: cours.nom,
+                codeCours: cours.code,
+                credit: cours.credits,
+                note: cours.resultat
+            });
+        }
+        setCours(lignes);
+    }
 
     // ------------------------------------STATE SETTERS---------------------------------
     function changeNomPrincipal(event) {
@@ -120,67 +135,38 @@ export default function AddTranscript() {
         setSelectedId(event.target.value);
     };
 
-    function modifierCours(index, champ, e) {
-        setCours(cours.map((c, i) => 
-            (i === index) ? {...c, [champ] : e.target.value} : c))
+    function modifierCours(index, valeurs) {
+        const lignes = [...cours];
+        lignes[index] = { ...lignes[index], ...valeurs };
+        setCours(lignes);
     }
-
-    const ajouterCours = () => {
-        setCours([
-            ...cours,
-            { nomCours: "", codeCours: "", note: "", gpa: "" }
-        ]);
-    };
-
-    const supprimerCours = (indexASupprimer) => {
-    setCours(cours.filter((c, index) => index !== indexASupprimer));
-    };
 
     function changeGPA(e) {
         setGPA(e.target.value);
     }
 
-    //--------------------------FUNCTIONS----------------------------------
-
-    function changer(id,values) {
-        setCours(old=>old.map(c=>
-            c.id===id?{...c,...values}:c));
-    }
-
-    async function verifier(c) {
+    async function verifier(index) {
         if (verrou.current) return;
-        verrou.current=true;setBusy(true);setErreur("");
-        changer(c.id,{verifie:false,nom:"",credits:"",erreur:""});
+        verrou.current = true;
+        setBusy(true);
+        setErreur("");
         try {
-            const code=normaliserCode(c.code);
-            if (cours.some(x=>x.id!==c.id&&normaliserCode(x.code)===code) || (ajout && existant.some(x=>x.code===code))) throw new Error("Ce cours figure déjà dans le relevé.");
-            const data=await verifierCours(base,code);
-            changer(c.id,{...data,verifie:true,erreur:""});
-        } catch(e) {changer(c.id,{erreur:e.message});}
-        finally {verrou.current=false;setBusy(false);}
-    }
-
-
-    function loadInformation(releve){
-        setNomPrincipal(releve.nomPrincipal);
-        setNomFamille(releve.nomFamille);
-        setMatricule(releve.id);
-        setSelectedId(releve.programme);
-
-        if (!(releve.cours == null)){
-            for (let i=0 ; i<releve.cours.length ; i++){
-                const rows = releve.cours.map((c, i) => ({
-                    nomCours: c.nom,
-                    codeCours : c.code,
-                    credit : c.credit,
-                    note : releve.notes[i],
-                }));
-                setCours(rows);
+            const code = normaliserCode(cours[index].codeCours);
+            const doublon = cours.some((c, i) => i !== index && normaliserCode(c.codeCours) === code);
+            const dejaDansReleve = ajout && existant.some(c => c.code === code);
+            if (doublon || dejaDansReleve) {
+                throw new Error("Ce cours figure déjà dans le relevé.");
             }
+            const data = await verifierCours(apiUrl, code);
+            modifierCours(index, {codeCours:code, nomCours:data.nom, credit:data.credits, verifie:true});
+        } catch (e) {
+            modifierCours(index, {verifie:false, nomCours:"", credit:""});
+            setErreur(e.message);
+        } finally {
+            verrou.current = false;
+            setBusy(false);
         }
-        setGPA(releve.gpa);
     }
-
 
     // -------------------------------TEST VALUES-------------------------------
     function testValues1() {
@@ -223,62 +209,32 @@ export default function AddTranscript() {
     async function handleSubmit(event) {
         event.preventDefault();
 
-        const formE1 = document.querySelector('form');
-        const formData = new FormData(formE1);
-
-        // const res = Object.fromEntries(formData);
-        // const payload = JSON.stringify(res);
-        
-       
-        //afficher contenu du data qu'on envoie
-        // console.log(payload);
-        // console.log(formData);
-        // for (let elem of formData) {
-        //     console.log(elem[0], elem[1]);
-        // }
-
+        if (verrou.current || !charge || (ajout && !cours.length)) return;
+        verrou.current = true;
+        setBusy(true);
+        setErreur("");
         try {
-            const response = await fetch (apiUrl + "/user/addTranscript", {
-            method: "POST",
-            // headers : {'Content-Type' : 'application/json'},
-            body: new URLSearchParams(formData),
-            });  
-            
-            const text = await response.text();
-            const data = text ? JSON.parse(text) : null;
-            // console.log(data);
-            if (!response.ok) {
-                console.error("Server error", response.status, data);
-                return;
+            const profil = {
+                nomPrincipal, nomFamille, id: matricule, programme: selectedId, gpa
+            };
+            const lignes = cours.map(c => ({ code: c.codeCours, resultat: c.note }));
+            const anciens = ajout ? existant : [];
+            const liste = await enregistrerReleve(apiUrl, profil, anciens, lignes);
+            // Le tableau de bord et la planification lisent encore ces listes.
+            try {
+                conserverReleve(liste, sessionStorage, localStorage);
+                localStorage.setItem(CLE_PROGRAMME_ID, JSON.stringify(selectedId));
+            } catch {
+                window.alert("Relevé enregistré sur le serveur. Le stockage local du tableau de bord est indisponible.");
             }
-
-            if (!data.success) {
-                console.log("Data success is false", data);
-            }
-
-            navigate("/profile/viewTranscript", {state: {profile: data.data} });
-            
-        } catch (err) {
-            console.error(err);
+            navigate(ajout ? "/dashboard/rateCourse" : "/dashboard");
+        } catch (e) {
+            setErreur(e.message);
+        } finally {
+            verrou.current = false;
+            setBusy(false);
         }
     }
-
-    async function soumettreReleve(event) {
-        event.preventDefault();
-        if (verrou.current) return;
-        setErreur("");
-        if (cours.some(c=>!c.verifie)) {setErreur("Vérifiez chaque code de cours avant de continuer.");return;}
-        if (ajout && restaurerLignesReleve(existant).some(c=>!c.verifie)) {setErreur("Ancien relevé incomplet : revenez au relevé complet pour renseigner les résultats.");return;}
-        verrou.current=true;setBusy(true);
-        try {
-            const liste=await verifierReleve(base,ajout?[...existant,...cours]:cours);
-            const releve=liste;
-            conserverReleve(releve,sessionStorage,localStorage);
-            navigate("/dashboard/rateCourse");
-        } catch(e) {setErreur(e.message);}
-        finally {verrou.current=false;setBusy(false);}
-    }
-
 
 // -----------------------------REACT COMPONENT-------------------------------
     return (
@@ -293,11 +249,11 @@ export default function AddTranscript() {
                         </h1>
                         
                         <div className="headerButtonGrid">
-                            <button className="headerButton" type="button" onClick= {() => testValues1()}> 
+                            <button className="headerButton" type="button" disabled={busy || !charge || ajout} onClick= {() => testValues1()}> 
                                 Test 1
                             </button>
 
-                            <button className="headerButton" type="button" onClick= {() => testValues2()}> 
+                            <button className="headerButton" type="button" disabled={busy || !charge || ajout} onClick= {() => testValues2()}> 
                                 Test 2
                             </button>
                         </div>
@@ -306,7 +262,6 @@ export default function AddTranscript() {
                     </header>
 
                     <main>
-                        {/* <form onSubmit={soumettreReleve}> */}
                         <form onSubmit={handleSubmit}>
                             {!ajout &&
                             <section className="infosPerso">
@@ -314,17 +269,19 @@ export default function AddTranscript() {
 
                                 <section className ="gridInfosPerso">
                                     <label htmlFor="nomPrincipal">Prénom :</label>
-                                    <input type="text" id="nomPrincipal" name="nomPrincipal" required={!existant.length} disabled={busy} pattern="[a-zA-Z].{1,}" value={nomPrincipal} onChange={changeNomPrincipal}/>
+                                    <input type="text" id="nomPrincipal" name="nomPrincipal" required disabled={busy || !charge} pattern="[a-zA-Z].{1,}" value={nomPrincipal} onChange={changeNomPrincipal}/>
 
                                     <label htmlFor="nomFamille">Nom de famille :</label>
-                                    <input type="text" id="nomFamille" name="nomFamille" required={!existant.length} disabled={busy} pattern="[a-zA-Z].{1,}" value={nomFamille} onChange={changeNomFamille}/>
+                                    <input type="text" id="nomFamille" name="nomFamille" required disabled={busy || !charge} pattern="[a-zA-Z].{1,}" value={nomFamille} onChange={changeNomFamille}/>
 
                                     <label htmlFor="matricule">Matricule :</label>
-                                    <input type="number" id="matricule" name="matricule" required={!existant.length} disabled={busy} value={matricule} onChange={changeMatricule}/>
+                                    <input type="number" id="matricule" name="matricule" required disabled={busy || !charge} value={matricule} onChange={changeMatricule}/>
 
                                     <label htmlFor="programme">Programme :</label>
-                                    <select className="programList" name="program" value={selectedId} onChange={changeProgramme} required={!existant.length} disabled={busy}>
-                                        <option className="">Choisir votre programme</option>
+                                    <select id="programme" className="programList" name="program" value={selectedId} onChange={changeProgramme} required disabled={busy || !charge}>
+                                        <option value="">Choisir votre programme</option>
+                                        {selectedId && !programs.some(p => String(p.id) === String(selectedId)) &&
+                                            <option value={selectedId}>{selectedId}</option>}
                                         {programs.map(program => (
                                         <option key={program.id} value={program.id}>{ program.id + " - " + program.description}</option>
                                         ))}
@@ -335,14 +292,7 @@ export default function AddTranscript() {
                             <section className="infosCours">
                                 <h2>Informations sur les cours</h2>
 
-                                {/* {ajout && <p>{existant.length} cours déjà dans le relevé.</p>} */}
-                                {/* {!ajout && existant.length>0 && <p>Relevé récupéré. Les cours déjà enregistrés seront revérifiés avant la sauvegarde.</p>} */}
-                                {/* {ajout && restaurerLignesReleve(existant).some(c=>!c.verifie) &&  */}
-                                {/* <p className="transcript-erreur">Votre ancien relevé doit être complété. 
-                                    <button type="button" disabled={busy} onClick={()=>navigate("/profile/addTranscript")}>
-                                        Compléter mon relevé
-                                    </button>
-                                </p>} */}
+                                {ajout && <p>{existant.length} cours déjà dans le relevé.</p>}
 
                                 {cours.map((c, index) => (
                                     <div key={index}>
@@ -358,10 +308,9 @@ export default function AddTranscript() {
                                                     type="text"
                                                     id={`nomCours-${index}`}
                                                     name={`nomCours-${index}`}
-                                                    required
-                                                    pattern="[a-zA-Z].{1,}"
                                                     value={c.nomCours}
-                                                    onChange={(e) => modifierCours(index, "nomCours", e)}
+                                                    readOnly
+                                                    placeholder="Rempli après vérification"
                                                 />
                                                 
                                                 <label htmlFor={`codeCours-${index}`}>
@@ -373,22 +322,16 @@ export default function AddTranscript() {
                                                     id={`codeCours-${index}`}
                                                     name={`codeCours-${index}`}
                                                     required
-                                                    pattern="[A-Z]{3}[0-9]{4}"
                                                     value={c.codeCours}
-                                                    disabled={busy}
-                                                    onChange={(e) => {
-                                                        modifierCours(index, "codeCours", e);
-                                                        // changer(c.id,{code:e.target.value,nom:"",credits:"",verifie:false,erreur:""})
-                                                    }}
+                                                    disabled={busy || !charge}
+                                                    onChange={e => modifierCours(index, {
+                                                        codeCours:e.target.value, nomCours:"", credit:"", verifie:false
+                                                    })}
                                                     placeholder="IFT2255"
                                                 />
-
-                                                <button type="button" 
-                                                        // disabled={busy||!c.code.trim()} 
-                                                        onClick={()=>verifier(c)}>Vérifier</button>
+                                                <button type="button" disabled={busy || !charge || !c.codeCours.trim()}
+                                                        onClick={() => verifier(index)}>Vérifier</button>
                                                 </div>
-                                                
-
 
                                                 <label htmlFor={`note-${index}`}>
                                                     Résultat (lettre) :
@@ -398,26 +341,10 @@ export default function AddTranscript() {
                                                         name={`note-${index}`}
                                                         required 
                                                         value={c.note} 
-                                                        // disabled={busy||!c.verifie}
-                                                        onChange={(e) => {
-                                                                modifierCours(index, "note", e);
-                                                                // changer(c.id,{resultat:e.target.value})
-                                                            }}>
+                                                        disabled={busy || !charge}
+                                                        onChange={e => modifierCours(index, {note:e.target.value})}>
                                                     <option value="">Choisir une note</option>
-                                                    {/* {notes.map(n=><option key={n} value={c.note}>{n}</option>)} */}
-                                                    <option value="A+">A+</option>
-                                                    <option value="A">A</option>   
-                                                    <option value="A-">A-</option>
-                                                    <option value="B+">B+</option>
-                                                    <option value="B">B</option>
-                                                    <option value="B-">B-</option>
-                                                    <option value="C+">C+</option>
-                                                    <option value="C">C</option>
-                                                    <option value="C-">C-</option>
-                                                    <option value="D+">D+</option>
-                                                    <option value="D">D</option>
-                                                    <option value="E">E</option>
-                                                    <option value="F">F</option>
+                                                    {notes.map(n => <option key={n}>{n}</option>)}
                                                 </select>
 
                                                 <label htmlFor={`credit-${index}`}>
@@ -428,27 +355,17 @@ export default function AddTranscript() {
                                                     type="number"
                                                     id={`credit-${index}`}
                                                     name={`credit-${index}`}
-                                                    step="1"
-                                                    min="1"
-                                                    max="6"
-                                                    required
                                                     value={c.credit}
-                                                    onChange={(e) => modifierCours(index, "credit", e)}
+                                                    readOnly
                                                 />
-
-                                                {/* {c.erreur && <p className="transcript-erreur" role="alert">{c.erreur}</p>} */}
-                                                {/* {c.verifie && <p className="transcript-valide" role="status">Cours trouvé dans la banque.</p>} */}
-
+                                                {c.verifie && <p className="transcript-valide" role="status">Cours trouvé dans la banque.</p>}
                                             </section>
 
                                             <button id="supprimer" 
                                                     className="supprimer" 
                                                     type ="button" 
-                                                    // disabled={busy}
-                                                    onClick={() => {
-                                                        supprimerCours(index);
-                                                        // setCours(old=>old.filter(x=>x.id!==c.id))
-                                                        }}>
+                                                    disabled={busy || !charge}
+                                                    onClick={() => setCours(cours.filter((_,i) => i !== index))}>
                                                 <img src={poubelle} alt="Retirer ce cours"/>
                                             </button>
                                         </section>
@@ -458,13 +375,8 @@ export default function AddTranscript() {
                                 <section className="ajouterCours">
                                     <button id="bouton-ajouterCours" 
                                             type="button" 
-                                            onClick={()=>{
-                                                ajouterCours();
-                                                const id=prochainId.current++;
-                                                // setCours(old=>[...old,vide(id)]);
-                                            }}
-                                            // disabled={busy||cours.some(c=>!c.verifie||!c.resultat)}
-                                            >
+                                            disabled={busy || !charge}
+                                            onClick={() => setCours([...cours, vide()])}>
                                         + Ajouter un cours
                                     </button>
                                 </section>
@@ -475,13 +387,13 @@ export default function AddTranscript() {
                                     <input
                                         type="number"
                                         id="gpa"
-                                        nameClass ="gpa"
+                                        className="gpa"
                                         name="gpa"
                                         step="0.01"
                                         min="0"
                                         max="4.3"
-                                        required={!existant.length}
-                                        disabled={busy}
+                                        required
+                                        disabled={busy || !charge}
                                         value={gpa}
                                         onChange={changeGPA}
                                     />
@@ -494,15 +406,15 @@ export default function AddTranscript() {
                             <section className="infosSoumettre">
                                 <button
                                     id="bouton-dashboard"
-                                    type="button"
-                                    onClick={() => navigate("/dashboard")}
+                                    type="submit"
+                                    disabled={busy || !charge || (ajout && !cours.length)}
                                 >
                                 Continuer
                                 </button>
                                                     
                                 {ajout && 
                                 <button className="transcript-retour" 
-                                        type="button" disabled={busy} 
+                                        type="button" disabled={busy || !charge} 
                                         onClick={()=>navigate("/dashboard/rateCourse")}>
                                     Annuler
                                 </button>}
@@ -516,38 +428,4 @@ export default function AddTranscript() {
         </>
     );
 };
-
-    // return <div id="container"><div id="wrapper" className="transcript-catalogue">
-    //     <header className="welcomeHeader"><h1>{ajout?"Ajouter des cours suivis":"Relevé de notes"}</h1></header>
-    //     <main><form onSubmit={soumettreReleve}>
-    //         {!ajout && <section className="infosPerso"><h2>Informations personnelles</h2><section className="gridInfosPerso">
-    //             <label htmlFor="nomPrincipal">Prénom :</label><input id="nomPrincipal" required={!existant.length} disabled={busy}/>
-    //             <label htmlFor="nomFamille">Nom de famille :</label><input id="nomFamille" required={!existant.length} disabled={busy}/>
-    //             <label htmlFor="matricule">Matricule :</label><input id="matricule" required={!existant.length} disabled={busy}/>
-    //             <label htmlFor="programme">Programme :</label><input id="programme" required={!existant.length} disabled={busy}/>
-    //         </section></section>}
-    //         <section className="infosCours"><h2>Informations sur les cours</h2>
-    //             {ajout && <p>{existant.length} cours déjà dans le relevé.</p>}
-    //             {!ajout && existant.length>0 && <p>Relevé récupéré. Les cours déjà enregistrés seront revérifiés avant la sauvegarde.</p>}
-    //             {ajout && restaurerLignesReleve(existant).some(c=>!c.verifie) && <p className="transcript-erreur">Votre ancien relevé doit être complété. <button type="button" disabled={busy} onClick={()=>navigate("/profile/addTranscript")}>Compléter mon relevé</button></p>}
-    //             {cours.map((c,i)=><div key={c.id}><h3>Cours {i+1}</h3>
-    //                 <section className="gridInfosCoursEtPoubelle"><section className="gridInfosCours">
-    //                     <label htmlFor={`codeCours-${c.id}`}>Code du cours :</label>
-    //                     <div className="verification-code"><input id={`codeCours-${c.id}`} value={c.code} required disabled={busy} onChange={e=>changer(c.id,{code:e.target.value,nom:"",credits:"",verifie:false,erreur:""})} placeholder="IFT2255"/><button type="button" disabled={busy||!c.code.trim()} onClick={()=>verifier(c)}>Vérifier</button></div>
-    //                     <label htmlFor={`nomCours-${c.id}`}>Nom du cours :</label><input id={`nomCours-${c.id}`} value={c.nom} readOnly placeholder="Récupéré du catalogue"/>
-    //                     <label htmlFor={`credit-${c.id}`}>Crédit(s) :</label><input id={`credit-${c.id}`} value={c.credits} readOnly/>
-    //                     <label htmlFor={`note-${c.id}`}>Résultat (lettre) :</label><select id={`note-${c.id}`} value={c.resultat} required disabled={busy||!c.verifie} onChange={e=>changer(c.id,{resultat:e.target.value})}><option value="">Choisir une note</option>{notes.map(n=><option key={n}>{n}</option>)}</select>
-    //                     {c.erreur && <p className="transcript-erreur" role="alert">{c.erreur}</p>}
-    //                     {c.verifie && <p className="transcript-valide" role="status">Cours trouvé dans la banque.</p>}
-    //                 </section><button className="supprimer" type="button" disabled={busy} onClick={()=>setCours(old=>old.filter(x=>x.id!==c.id))}><img src={poubelle} alt="Retirer ce cours"/></button></section>
-    //             </div>)}
-    //             <section className="ajouterCours"><button id="bouton-ajouterCours" type="button" disabled={busy||cours.some(c=>!c.verifie||!c.resultat)} onClick={()=>{const id=prochainId.current++;setCours(old=>[...old,vide(id)]);}}>+ Ajouter un cours</button></section>
-    //             {!ajout && <section className="gpa"><label htmlFor="gpa">Résultat (GPA) :</label><input type="number" id="gpa" step="0.01" min="0" max="4.3" required={!existant.length} disabled={busy}/></section>}
-    //             </section>
-    //         {erreur && <p className="transcript-erreur" role="alert">{erreur}</p>}
-    //         {busy && <p role="status">Vérification du catalogue…</p>}
-    //         <section className="infosSoumettre"><button id="bouton-dashboard" type="submit" disabled={!charge||busy||cours.some(c=>!c.verifie||!c.resultat)||(ajout&&(!cours.length||restaurerLignesReleve(existant).some(c=>!c.verifie)))}>Continuer</button>
-    //         {ajout && <button className="transcript-retour" type="button" disabled={busy} onClick={()=>navigate("/dashboard/rateCourse")}>Annuler</button>}</section>
-    //     </form></main>
-    // </div></div>;
 

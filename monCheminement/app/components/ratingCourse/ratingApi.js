@@ -208,3 +208,95 @@ export async function supprimerEvaluation(apiUrl, id, code, fetcher = fetch) {
     const data = await requete(apiUrl, `/comments/${id}?courseCode=${encodeURIComponent(normaliserCode(code))}`,{method:"DELETE"},fetcher);
     if (data?.success !== true) throw new Error("Suppression non confirmée.");
 }
+
+export { CLE_COURS_TERMINES, CLE_RELEVE, CLE_EVALUATIONS, CLE_COURS_REUSSIS };
+
+// Les cours et les résultats du serveur sont dans le même ordre.
+export async function chargerReleve(apiUrl, fetcher = fetch) {
+    const reponse = await requete(apiUrl, "/user/getTranscript", { cache: "no-store" }, fetcher);
+    if (!reponse || !reponse.success || !reponse.data) {
+        throw new Error("Relevé indisponible.");
+    }
+
+    const releve = reponse.data;
+    if (!releve.id && releve.cours == null) return null;
+
+    if (!Array.isArray(releve.cours) || !Array.isArray(releve.notes)
+        || releve.cours.length !== releve.notes.length) {
+        throw new Error("Relevé incomplet. Vérifiez les cours et les résultats.");
+    }
+
+    const lignes = [];
+    for (let i = 0; i < releve.cours.length; i++) {
+        const cours = releve.cours[i];
+        lignes.push({
+            code: normaliserCode(cours.code),
+            nom: cours.nom,
+            credits: cours.credit,
+            resultat: releve.notes[i]
+        });
+    }
+    return { ...releve, cours: lignes };
+}
+
+function verifierProfil(profil) {
+    const champs = [profil.nomPrincipal, profil.nomFamille, profil.id, profil.programme, profil.gpa];
+    for (const champ of champs) {
+        if (champ == null || String(champ).trim() === "") {
+            throw new Error("Complétez les informations personnelles et le GPA.");
+        }
+    }
+
+    const gpa = Number(profil.gpa);
+    if (!Number.isFinite(gpa) || gpa < 0 || gpa > 4.3) {
+        throw new Error("Le GPA doit être compris entre 0 et 4,3.");
+    }
+}
+
+// UtilisateurController lit les champs numérotés à partir de zéro.
+function preparerFormulaire(profil, liste) {
+    const formulaire = new URLSearchParams();
+    formulaire.set("nomPrincipal", profil.nomPrincipal);
+    formulaire.set("nomFamille", profil.nomFamille);
+    formulaire.set("matricule", profil.id);
+    formulaire.set("program", profil.programme);
+    formulaire.set("gpa", profil.gpa);
+
+    for (let i = 0; i < liste.length; i++) {
+        const cours = liste[i];
+        if (!Number.isInteger(cours.credits)) {
+            throw new Error("Le serveur exige des crédits entiers pour " + cours.code);
+        }
+        formulaire.set("nomCours-" + i, cours.nom);
+        formulaire.set("codeCours-" + i, cours.code);
+        formulaire.set("credit-" + i, cours.credits);
+        formulaire.set("note-" + i, cours.resultat);
+    }
+    return formulaire;
+}
+
+export async function enregistrerReleve(apiUrl, profil, anciens, nouveaux, fetcher = fetch) {
+    verifierProfil(profil);
+
+    const codes = [];
+    for (const cours of anciens.concat(nouveaux)) {
+        const code = normaliserCode(cours.code);
+        if (codes.includes(code)) {
+            throw new Error("Ce cours figure déjà dans le relevé.");
+        }
+        codes.push(code);
+    }
+
+    const verifies = await verifierReleve(apiUrl, nouveaux, fetcher);
+    const liste = fusionnerReleve(anciens, verifies);
+    const formulaire = preparerFormulaire(profil, liste);
+    const reponse = await requete(apiUrl, "/user/addTranscript", {
+        method: "POST",
+        body: formulaire
+    }, fetcher);
+
+    if (!reponse || reponse.success !== true) {
+        throw new Error("Enregistrement du relevé non confirmé.");
+    }
+    return liste;
+}
