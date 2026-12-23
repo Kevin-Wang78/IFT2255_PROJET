@@ -1,10 +1,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { CLE_EVALUATIONS, lireReleve, lireEvaluations, creerEvaluation, envoyerEvaluation, modifierEvaluation, supprimerEvaluation } from "./ratingApi.js";
+import { CLE_EVALUATIONS, chargerReleve, lireEvaluations, creerEvaluation, envoyerEvaluation, modifierEvaluation, supprimerEvaluation } from "./ratingApi.js";
 import "./rating.css";
 
 export default function Rating() {
+    const apiUrl = import.meta.env.VITE_BASE_URL;
     const [cours, setCours] = useState([]);
     const [evaluations, setEvaluations] = useState({});
     const [code, setCode] = useState("");
@@ -19,14 +20,26 @@ export default function Rating() {
     const verrou = useRef(false);
 
     useEffect(() => {
+        let actif = true;
+        async function fetchReleve() {
+            try {
+                const releve = await chargerReleve(apiUrl);
+                if (!actif) return;
+                if (releve) setCours(releve.cours);
+            } catch (err) {
+                if (actif) setErreur(err.message);
+            } finally {
+                if (actif) setCharge(true);
+            }
+        }
+
+        fetchReleve();
         try {
-            setCours(lireReleve(sessionStorage, localStorage));
             setEvaluations(lireEvaluations(sessionStorage, localStorage));
         } catch {
-            setErreur("Impossible de lire le relevé. Veuillez le saisir à nouveau.");
-        } finally {
-            setCharge(true);
+            setErreur("Le navigateur bloque la lecture des évaluations locales.");
         }
+        return () => { actif = false; };
     }, []);
 
     function ouvrir(c) {
@@ -65,9 +78,12 @@ export default function Rating() {
         try {
             const ancienne = evaluations[code];
 
-            const retour = ancienne
-                ? await modifierEvaluation(import.meta.env.VITE_BASE_URL, ancienne.id, evaluation)
-                : await envoyerEvaluation(import.meta.env.VITE_BASE_URL, evaluation);
+            let retour;
+            if (ancienne) {
+                retour = await modifierEvaluation(apiUrl, ancienne.id, evaluation);
+            } else {
+                retour = await envoyerEvaluation(apiUrl, evaluation);
+            }
 
             const liste = {
                 ...evaluations,
@@ -109,7 +125,7 @@ export default function Rating() {
 
         try {
             await supprimerEvaluation(
-                import.meta.env.VITE_BASE_URL,
+                apiUrl,
                 evaluations[c].id,
                 c
             );
@@ -163,7 +179,7 @@ export default function Rating() {
             <h1>Mes cours déjà suivis</h1>
 
             <div className="evaluation-liens">
-                <Link className="evaluation-bouton" to="/profile/addTranscript?ajout=1">
+                <Link className="evaluation-bouton" to={cours.length ? "/profile/addTranscript?ajout=1" : "/profile/addTranscript"}>
                     + Ajouter d’autres cours suivis
                 </Link>
                 <Link to="/dashboard">
@@ -173,7 +189,7 @@ export default function Rating() {
 
             {!charge && <p role="status">Chargement…</p>}
 
-            {charge && !cours.length && (
+            {charge && !erreur && !cours.length && (
                 <p>
                     Aucun cours dans le relevé.{" "}
                     <Link to="/profile/addTranscript">Ajouter mes cours</Link>.
@@ -296,4 +312,5 @@ export default function Rating() {
         </div>
     );
 }
+
 
