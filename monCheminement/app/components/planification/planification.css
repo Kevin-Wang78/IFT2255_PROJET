@@ -5,6 +5,10 @@
     @apply border-2 border-gray-100 box-border;
 }
 
+body {
+    @apply h-screen!;
+}
+
 #planning-box {
     @apply flex flex-col items-center justify-center w-full h-full gap-2;
 }

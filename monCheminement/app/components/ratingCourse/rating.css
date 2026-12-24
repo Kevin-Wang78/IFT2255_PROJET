@@ -54,8 +54,8 @@
 
 /* Présentation des maquettes originales : panneaux gris et boutons bleus. */
 .evaluation-page {background:#fff;color:#111827;border:2px solid #111827;border-radius:0;max-width:1000px;}
-.evaluation-page h1 {text-align:center;background:#a6a6a6;border:2px solid #111827;padding:12px;}
-.evaluation-carte,.evaluation-form {background:#a6a6a6;color:#111827;border:2px solid #111827;border-radius:0;}
+.evaluation-page h1 {text-align:center;background:#E5E7EB;border:2px solid #111827;padding:12px;}
+.evaluation-carte,.evaluation-form {background:#E5E7EB;color:#111827;border:2px solid #111827;border-radius:0;}
 .evaluation-entete button,.evaluation-actions button[type="submit"],.evaluation-bouton {background:#00BFFF;color:#111827;border:2px solid #111827;border-radius:5px;padding:6px 10px;cursor:pointer;text-decoration:none!important;}
 .evaluation-commandes {display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
 .evaluation-cercle strong {border-color:#111827;color:#111827;}

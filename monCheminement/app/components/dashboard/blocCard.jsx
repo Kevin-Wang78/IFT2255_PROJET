@@ -21,9 +21,9 @@ export default function BlocCard({ bloc, isPlanning }) {
                     <span>{isObligatoire ? "(Obligatoire)" : ""}</span>
                     <span className={"text-xs"}>{bloc.nom}</span>
                 </div>
-                <div className={"text-sm"}>Complété : <span>{completedCredits} crédits</span></div>
-                <div className={"text-sm"}>Planifié : <span className={isPlanning ? "text-blue-500" : ""}>{plannedCredits} crédits</span></div>
-                <div className={"text-sm"}>À faire : <span>{remainingCredits < 0 ? 0 : remainingCredits} crédits</span></div>
+                <div className={"text-xs"}>Complété : <span>{completedCredits} crédits</span></div>
+                <div className={"text-xs"}>Planifié : <span className={isPlanning ? "text-blue-500" : ""}>{plannedCredits} crédits</span></div>
+                <div className={"text-xs"}>À faire : <span>{remainingCredits < 0 ? 0 : remainingCredits} crédits</span></div>
 
                 {remainingCredits < 0 && <div className={"alert-text text-xs"}>Crédits dépassés. Max: {bloc.maxCredits}</div>}
             </div>

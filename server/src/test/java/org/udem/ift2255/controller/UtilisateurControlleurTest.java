@@ -33,7 +33,6 @@ class UtilisateurControlleurTest {
     @Test
     void TestAddTranscriptSuccess() {
         // arrange
-        // act
         when(ctx.formParam("nomPrincipal")).thenReturn("prenom");
         when(ctx.formParam("nomFamille")).thenReturn("nom");
         when(ctx.formParam("matricule")).thenReturn("matriculeNumber");
@@ -47,6 +46,7 @@ class UtilisateurControlleurTest {
 
         when(ctx.formParam("codeCours-1")).thenReturn(null);
 
+        // act
         utilisateurControlleur.addTranscript(ctx);
 
         // assert
@@ -124,8 +124,9 @@ class UtilisateurControlleurTest {
     @Test
     void TestUploadTranscriptFailNoFile() {
         // arrange
-        // act
         when(ctx.uploadedFile("file")).thenReturn(null);
+
+        // act
         utilisateurControlleur.uploadTranscript(ctx);
 
         // assert

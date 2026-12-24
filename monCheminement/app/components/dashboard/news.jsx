@@ -13,20 +13,14 @@ export default function News() {
           <li>Lieu: Montréal, Québec, Canada</li>
           <li>Rémunération: 20$/h</li>
         </ul>
+          <div className={"text-center w-full"}>
         <button
           type="button"
+          className={"btn-primary"}
           onClick={() => alert("Vous avez postulé !")}
-          style={{
-            backgroundColor: "#00C0FF",
-            color: "black",
-            padding: "10px 20px",
-            border: "2px solid black",
-            borderRadius: "5px",
-            cursor: "pointer"
-          }}
         >
         Postuler
-        </button>
+        </button></div>
         <h3><b>Stage 02</b></h3>
         <ul style={{ listStyleType: "disc", paddingLeft: "30px", textAlign: "left" }}>
           <li>Stage chez MJ King</li>
@@ -36,20 +30,15 @@ export default function News() {
           <li>Lieu: Los Angeles, California, États-Unis</li>
           <li>Rémunération: 25$/h</li>
         </ul>
+          <div className={"text-center w-full"}>
         <button
           type="button"
           onClick={() => alert("Vous avez postulé !")}
-          style={{
-            backgroundColor: "#00C0FF",
-            color: "black",
-            padding: "10px 20px",
-            border: "2px solid black",
-            borderRadius: "5px",
-            cursor: "pointer"
-          }}
+            className={"btn-primary"}
         >
-        Postuler
+            Postuler
         </button>
+          </div>
         <h3><b>Calendrier scolaire</b></h3>
         <label htmlFor="dateEvenement">Date</label>
         <input

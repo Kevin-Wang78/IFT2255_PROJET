@@ -8,7 +8,7 @@
 }
 
 :root {
-  --backgroundColorContainer : #647d74 ;
+  --backgroundColorContainer : #E5E7EB ;
   --backgroundColorWrapper : #f8f6ec;
   --backgroundColorHeader : #1d5352; 
   --textColorHeader : #f8f6ec;
@@ -19,6 +19,8 @@
   --backgroundColorBodySectionHover : #e6d7ed;
   --borderColorBodySectionHover : #635483;
   --textColorBodySectionHover : #635483;
+
+
 }
 
 html,
@@ -38,6 +40,10 @@ h2 {
     font-size: 40px;
     text-align: center;
     margin-bottom: 30px;
+}
+
+div {
+  @apply text-sm
 }
 
 #container {
@@ -163,7 +169,7 @@ option {
 }
 
 .test-border {
-    @apply border-amber-500 border-1
+    @apply border-0
 }
 
 .forme-groupe {
@@ -211,15 +217,19 @@ li {
 }
 
 nav {
-  background-color: gray;
-  display: flex;
+  @apply bg-gray-200!
 }
 
 
-#sessions-bouton, #planifier-bouton, #visualiser-bouton, #restaurer-bouton, #exporter-bouton, #configurer-bouton, #fr-en-bouton {
-  background-color: #00BFFF;
-  border-radius: 5px;
-  border: 2px solid black;
+/*#sessions-bouton, #planifier-bouton, #visualiser-bouton, #restaurer-bouton, #evaluation-bouton,#exporter-bouton, #configurer-bouton, #fr-en-bouton {*/
+/*  !*background-color: #00BFFF;*!*/
+/*  !*border-radius: 5px;*!*/
+/*  !*border: 1px solid gray;*!*/
+/*  @apply px-2 py-1 rounded-md border border-gray-300 bg-blue-500 text-white hover:bg-blue-600;*/
+/*}*/
+
+.btn-menu {
+  @apply px-2 py-1 rounded-md border border-gray-300 bg-blue-500 text-white hover:bg-blue-600;
 }
 
 #sessions-bouton {
@@ -238,8 +248,8 @@ nav {
   max-width: 1000px;
   margin: 0 auto;
   padding: 16px 20px;
-  background-color: #a6a6a6;
-  border: 2px solid #111827;
+  background-color: #E5E7EB;
+  border: 1px solid #E5E7EB;
   color: #111827;
   text-align: center;
   font-family: sans-serif;
@@ -386,8 +396,8 @@ nav {
   max-width: 1000px;
   margin: 0 auto;
   padding: 16px 20px;
-  background-color: #a6a6a6;
-  border: 2px solid #111827;
+  background-color: #E5E7EB;
+  border: 1px solid E5E7EB !important;
   color: #111827;
   text-align: center;
   font-family: sans-serif;
@@ -447,8 +457,8 @@ nav {
   max-width: 1000px;
   margin: 0 auto;
   padding: 16px 20px;
-  background-color: #a6a6a6;
-  border: 2px solid #111827;
+  background-color: #E5E7EB;
+  border: 1px solid #E5E7EB !important;
   color: #111827;
   text-align: center;
   font-family: sans-serif;
@@ -469,5 +479,27 @@ nav {
  @apply text-red-600 font-bold;
 }
 
+@utility btn-base {
+  @apply py-2 px-2 rounded-3xl;
+}
 
+.btn-confirm {
+  @apply btn-base bg-green-500 text-white;
+}
+.btn-confirm:hover {
+  @apply bg-green-700;
+}
 
+.btn-neutral {
+  @apply btn-base bg-gray-500 text-white;
+}
+.btn-neutral:hover {
+  @apply bg-gray-700;
+}
+
+.btn-primary {
+  @apply btn-base bg-blue-500! text-white! border-0!;
+}
+.btn-primary:hover {
+  @apply bg-blue-700;
+}

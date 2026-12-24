@@ -179,7 +179,7 @@ export default function Rating() {
             <h1>Mes cours déjà suivis</h1>
 
             <div className="evaluation-liens">
-                <Link className="evaluation-bouton" to={cours.length ? "/profile/addTranscript?ajout=1" : "/profile/addTranscript"}>
+                <Link className="evaluation-bouton btn-primary" to={cours.length ? "/profile/addTranscript?ajout=1" : "/profile/addTranscript"}>
                     + Ajouter d’autres cours suivis
                 </Link>
                 <Link to="/dashboard">

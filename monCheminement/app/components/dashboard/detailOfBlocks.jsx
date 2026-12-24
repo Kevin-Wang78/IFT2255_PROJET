@@ -45,7 +45,9 @@ export default function DetailOfBlocks({selectedCourseCodes, isPlanning}) {
         const filteredOrientationBlocs = Array.isArray(data.data.orientations) ? data.data.orientations.filter((e) => orientationFilter(e.title, orientationTitle)) : [];
         const orientationBlocs = filteredOrientationBlocs.length > 0 ? filteredOrientationBlocs[0].blocs : [];
 
+        console.log("selectedCourseCodes", selectedCourseCodes, plannedCourses)
         const newPlannedCourses = isPlanning?  plannedCourses.concat(selectedCourseCodes) : plannedCourses;
+        console.log("DetailOfBlocks: newPlannedCourses", newPlannedCourses);
         setBlocs(addPlanifiedCoursesToBlocs(manditoryBlocs.concat(orientationBlocs), newPlannedCourses));
         setProgramDetails(data);
       } catch (error) {

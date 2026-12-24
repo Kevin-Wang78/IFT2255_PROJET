@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+#menu >div.btn-button{
+    @apply px-2 cursor-pointer!
+}
+#menu > div:hover{
+    @apply px-2
+}
 
 .h3 {
     @apply text-2xl font-bold mb-4;
@@ -28,4 +34,7 @@
 }
 .carte-orientation:hover {
     @apply bg-gray-200;
+}
+span {
+    @apply inline!;
 }

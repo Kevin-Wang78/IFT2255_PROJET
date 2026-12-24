@@ -111,11 +111,12 @@ export default function Planification({session}) {
         const displayAlreadyPlannedCourses = (fetchedCourses) => {
             const existingPlanification = getPlanificationForSession(selectedSession);
             if (existingPlanification) {
+                console.log("Existing planification found for session:", selectedSession, existingPlanification);
                 setSelectedCourses(existingPlanification.coursChoisis);
                 setSummaryOfPlanification(getSummaryOfPlanification(existingPlanification.coursChoisis));
 
                 fetchedCourses = fetchedCourses.map(course => {
-                    const isAlreadyPlanned = existingPlanification.coursChoisis.some(plannedCourse => plannedCourse.courseId === course.courseId);
+                    const isAlreadyPlanned = existingPlanification.coursChoisis.some(plannedCourse => plannedCourse.courseId === course.courseId && plannedCourse.groupeName === course.groupeName);
                     return isAlreadyPlanned ? {...course, isAdded: true} : course;
                 });
             } else {
@@ -159,7 +160,7 @@ export default function Planification({session}) {
     }
 
     const handleAddToPlanification = (cours, isAdd) => {
-        let selected = selectedCourses.filter(c => c.courseId !== cours.courseId);
+        let selected = selectedCourses.filter(c => c.courseId + " (" + c.groupeName + ")" !== cours.courseId + " (" + cours.groupeName + ")");
         if (isAdd) {
             selected = [...selected, cours];
         }
@@ -213,7 +214,7 @@ export default function Planification({session}) {
             };
         }
         const summaryOfPlanification = {
-            plannedCourses: selectedCourses.map(course => course.courseId),
+            plannedCourses: selectedCourses.map(course => course.courseId + " (" + course.groupeName + ")"),
             plannedCredits: selectedCourses.reduce((sum, course) => sum + course.credits, 0)
         };
 
@@ -313,9 +314,10 @@ export default function Planification({session}) {
                         <PlannificationResume resumeObj={summaryOfPlanification} confirmPlanification={confirmPlanification} />
                     </div>
                     <div id="block-view">
-                        <DetailOfBlocks selectedCourseCodes={selectedCourses.map(course => course.courseId)} isPlanning={true}/>
+                        <DetailOfBlocks selectedCourseCodes={selectedCourses} isPlanning={true}/>
+                        {/*<DetailOfBlocks selectedCourseCodes={selectedCourses.map(course => course.courseId)} isPlanning={true}/>*/}
                     </div>
-                    <div id="schedual-view"> not sure to keep</div>
+                    <div id="schedual-view"></div>
                 </div>
 
             </div>

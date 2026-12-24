@@ -10,7 +10,7 @@ export default function PlannificationResume({resumeObj, confirmPlanification}) 
 
             <div className={"flex flex-row justify-between items-center w-full gap-2"}>
                 <div><span>Crédits planifié: {resumeObj.plannedCredits}</span></div>
-                <Button onClick={confirmPlanification} children={"Confirmer"} classNames="btn-confirm"/>
+                <Button onClick={confirmPlanification} children={"Confirmer"} classNames="btn-primary"/>
             </div>
         </div>
     )
