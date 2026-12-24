@@ -48,6 +48,7 @@ Mon cheminement est une plateforme personnalisée qui planifie les études. En e
 * Java doit déjà être installé
 * Maven doit déjà être installé
 * Node.js et npm doivent déjà être installés
+* Docker Desktop déjà installé
 * Le fichier de SQLite doit être dans le bon endroit
 
 ### 1. Démarrer le backend
