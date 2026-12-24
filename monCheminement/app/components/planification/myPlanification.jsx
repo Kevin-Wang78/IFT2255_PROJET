@@ -1,9 +1,11 @@
-import {getMyPlanification} from "~/utils/browserStorage.js";
+import {getMyPlanification, saveOnePlanification} from "~/utils/browserStorage.js";
 import {useEffect, useState} from "react";
 import MyPlanificationCard from "~/components/planification/myPlanificcationCard.jsx";
 import Button from "~/components/common/Button.jsx";
 import {useNavigate} from "react-router";
 import "./planification.css"
+
+
 
 export default function MyPlanification () {
 
@@ -30,6 +32,7 @@ export default function MyPlanification () {
             return planification;
         });
         setPlanifications(updatedPlanifications);
+        // saveOnePlanification(updatedPlanifications);
         localStorage.setItem("monCheminement.planification", JSON.stringify(updatedPlanifications));
     }
 

@@ -1,6 +1,6 @@
 import {CLE_PLANIFICATION, CLE_COURS_REUSSIS, CLE_PROGRAMME_ID} from "./browserStorage.js"
 
-const coursReussis = ["IFT1015", "IFT1025", "IFT1400", "IFT1600", "MAT1978", "IFT1005", "IFT2015"];
+const coursReussis = ["IFT1015", "IFT1400", "IFT1600", "MAT1978", "IFT2015"];
 const programmeId = "117510"
 
 export default function initializeTestData() {
@@ -14,7 +14,7 @@ const planifications = [
     {
         session: "H27",
         sessionDesc: "2027-Hiver",
-        estConfirme: false,
+        estConfirme: true,
         coursChoisis: [
             {
                 id: "H27IFT1005A",

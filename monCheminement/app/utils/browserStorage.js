@@ -126,6 +126,7 @@ export function getPlanificationForSession(session) {
 
 export function saveOnePlanification(planification) {
     try {
+        console.log("Saving planification:", planification);
         const planifications = getMesPlanifications();
         const index = planifications.findIndex(p => p.session === planification.session);
         if (index !== -1) {
@@ -151,8 +152,13 @@ export function getAverageGPA() {
 
 export function getTotalCredits() {
     try {
-        // todo : calculate total credits from local storage, based on the courses in the transcript (releve)
-        return 12; // test only
+        const coursTermines = getCoursTermines();
+        const totalCredits = coursTermines.reduce((total, cours) => {
+            const credits = parseFloat(cours.credits);
+            return total + (isNaN(credits) ? 0 : credits);
+        }, 0);
+
+        return totalCredits ;
     } catch (e) {
         console.error("Error calculating total credits from local storage:", e);
         return 0;

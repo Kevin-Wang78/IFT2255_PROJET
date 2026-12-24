@@ -29,12 +29,13 @@ export default function DetailOfBlocks({selectedCourseCodes, isPlanning}) {
     setCompletedCourses(completedCourses);
     setPlannedCourses(plannedCourses);
     setMounted(true);
+
   }, []);
 
   useEffect(() => {
     const getProgramDetails = async () => {
       try {
-        const res = await fetch(`${baseUrl}/planification/program/${programId}`);
+        const res  = await fetch(`${baseUrl}/planification/program/${programId}`);
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
@@ -46,8 +47,9 @@ export default function DetailOfBlocks({selectedCourseCodes, isPlanning}) {
         const orientationBlocs = filteredOrientationBlocs.length > 0 ? filteredOrientationBlocs[0].blocs : [];
 
         console.log("selectedCourseCodes", selectedCourseCodes, plannedCourses)
+        // const newPlannedCourses = isPlanning?  selectedCourseCodes : plannedCourses;
         const newPlannedCourses = isPlanning?  plannedCourses.concat(selectedCourseCodes) : plannedCourses;
-        console.log("DetailOfBlocks: newPlannedCourses", newPlannedCourses);
+        // console.log("DetailOfBlocks: newPlannedCourses", newPlannedCourses);
         setBlocs(addPlanifiedCoursesToBlocs(manditoryBlocs.concat(orientationBlocs), newPlannedCourses));
         setProgramDetails(data);
       } catch (error) {
@@ -60,28 +62,34 @@ export default function DetailOfBlocks({selectedCourseCodes, isPlanning}) {
       return;
     }
     getProgramDetails();
-  }, [programId, orientationName]);
-
+  }, [programId]);
 
   useEffect(() => {
-    // make sure async process
+    console.log("selectedCourseCodes changed:", selectedCourseCodes);
     setPlannedCourses(prevPlannedCourses => {
       const updatedPlannedCourses = new Set([...prevPlannedCourses, ...selectedCourseCodes]);
       return Array.from(updatedPlannedCourses);
     });
+    // console.log("updating blocs with planned courses:", plannedCourses.concat(selectedCourseCodes));
     updateBlocsWithPlannedCourses(selectedCourseCodes, plannedCourses.concat(selectedCourseCodes));
   }, [selectedCourseCodes]);
 
   const addPlanifiedCoursesToBlocs = (blocs, plannedCourses) => {
     if (!blocs || blocs.length === 0) return [];
 
+    console.log("bloc1", blocs[0])
+
     return blocs.map(bloc => {
       const coursesInBloc = bloc.cours || [];
+      // if (bloc.id == "Bloc 01A")
+      // console.log("completedCourses", completedCourses, "plannedCourses", plannedCourses, "coursesInBloc", coursesInBloc);
       const completedCredits = coursesInBloc.reduce((sum, course) => {
         return sum + (completedCourses.includes(course.code) ? course.credits : 0);
       }, 0);
       const plannedCredits = coursesInBloc.reduce((sum, course) => {
-        return sum + (plannedCourses.includes(course.code) ? course.credits : 0);
+        // if (bloc.id == "Bloc 01A")
+        //   console.log("plannedCourses.some((item) => item.courseId === course.code", course.code, plannedCourses.some((item) => item.courseId === course.code));
+        return sum + (plannedCourses.some((item) => item.courseId === course.code) ? course.credits : 0);
       }, 0);
 
       return {

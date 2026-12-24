@@ -18,7 +18,6 @@ public class PlanificationController {
 
     public PlanificationController(PlanificationService planificationService) {
         this.planificationService = planificationService;
-//        this.planificationService = new PlanificationService(commentaireService);
     }
 
     public final void getAllPrograms(Context ctx) {

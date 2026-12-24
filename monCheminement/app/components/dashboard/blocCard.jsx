@@ -13,6 +13,9 @@ export default function BlocCard({ bloc, isPlanning }) {
     const plannedCredits = bloc.plannifier || 0;
     const remainingCredits = bloc.maxCredits - completedCredits - plannedCredits ;
 
+    // if (bloc.id == "Bloc 01A")
+    //     console.log("Rendering BlocCard for bloc: ", bloc, " completedCredits: ", completedCredits, " plannedCredits: ", plannedCredits, " remainingCredits: ", remainingCredits);
+
     return (
         <div className="carte-bloc-outer">
             <div className={`carte-bloc ${blocObligatoireClass} ${orientationClass}`}>

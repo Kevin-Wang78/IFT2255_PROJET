@@ -68,36 +68,15 @@ public class PlanificationService {
         List<String> programCourses = getCourseCodesOfProgram(programId);
         programCourses = programCourses.stream().filter(course -> !completedCours.contains(course)).toList();
 
-        List<String> test = new ArrayList<>();
-        test.add("IFT1025");
-        test.add("MAT1400");
-        test.add("IFT1005");
-        test.add("IFT2035");
-        test.add("IFT2015");
-        test.add("IFT2105");
-        test.add("IFT2025");
-        test.add("IFT2905");
-        test.add("MAT1600");
-        test.add("MAT1978");
-        test.add("IFT1227");
-        test.add("IFT1215");
-
         String url = apiUrl + "/courses?limit=300&skip=0&logicop=and&courses_sigle=";
-//        String url = apiUrl + "/schedules?courses=";
         int i=0;
         boolean loop = true;
-        String coursParam = String.join(",", test);
-//    String coursParam = String.join(",", programCourses);
+        String coursParam = String.join(",", programCourses);
         url += coursParam;
 
         url += "&include_schedule=true&schedule_semester=" + session + "&response_level=reg";
-//        url += "&semester=" + session;
 
         List<CoursEvalue> evaluatedCourses = commentaireService.getCommentList(programCourses);
-//        IO.println("Cours évalués pour le programme " + programId + ":");
-//        evaluatedCourses.forEach(c -> {
-//            IO.println("Cours évalué : " + c.getCours() + ", difficulté = " + c.getDifficulteMoyenne() + ", heures consacrées = " + c.getHeuresConsacresMoyenne());
-//        });
 
         try {
             HttpClient client = HttpClient.newHttpClient();
@@ -243,10 +222,6 @@ public class PlanificationService {
                     });
                 }
             });//courses
-            // check difficulty and sacrificeHours values for debugging
-//            groupeCoursList.forEach(g -> {
-//                IO.println("GroupeCours: " + g.getId() + ", difficulté = " + g.getDifficulty() + ", heures consacrées = " + g.getSacrificeHours());
-//            });
             return groupeCoursList.stream().map(GroupeCoursDTO::fromEntity).toList();
         } catch (Exception e){
             IO.println("Erreur lors de la récupération des horaires : " + e.getMessage());

@@ -41,9 +41,9 @@ export default function Planification({session}) {
         plannedCredits: 0
     });
 
-    useEffect(() => {
-        initializeTestData();
-    }, []);
+    // useEffect(() => {
+    //     initializeTestData();
+    // }, []);
 
     useEffect(() => {
         const getSessionList = async () => {
@@ -108,24 +108,29 @@ export default function Planification({session}) {
             }
         }
 
+        // in courseslist
         const displayAlreadyPlannedCourses = (fetchedCourses) => {
             const existingPlanification = getPlanificationForSession(selectedSession);
             if (existingPlanification) {
-                console.log("Existing planification found for session:", selectedSession, existingPlanification);
                 setSelectedCourses(existingPlanification.coursChoisis);
+                console.log("save existingPlanification.coursChoisis to selectedCourses:", existingPlanification.coursChoisis);
                 setSummaryOfPlanification(getSummaryOfPlanification(existingPlanification.coursChoisis));
 
                 fetchedCourses = fetchedCourses.map(course => {
-                    const isAlreadyPlanned = existingPlanification.coursChoisis.some(plannedCourse => plannedCourse.courseId === course.courseId && plannedCourse.groupeName === course.groupeName);
+                    const isAlreadyPlanned = existingPlanification.coursChoisis.some(plannedCourse =>
+                        plannedCourse.courseId + " (" + plannedCourse.groupeName + ")" === course.courseId + " (" + course.groupeName + ")");
                     return isAlreadyPlanned ? {...course, isAdded: true} : course;
                 });
             } else {
+                console.log("No existing planification found for session:", selectedSession);
                 setSelectedCourses([]);
                 setSummaryOfPlanification(getSummaryOfPlanification([]));
             }
+
             setFilteredCourses(fetchedCourses);
         }
         if (selectedSession) {
+            console.log("fetch courses")
             fetchCourses();
         }
     }, [selectedSession]);
@@ -161,6 +166,7 @@ export default function Planification({session}) {
 
     const handleAddToPlanification = (cours, isAdd) => {
         let selected = selectedCourses.filter(c => c.courseId + " (" + c.groupeName + ")" !== cours.courseId + " (" + cours.groupeName + ")");
+
         if (isAdd) {
             selected = [...selected, cours];
         }
@@ -227,10 +233,13 @@ export default function Planification({session}) {
 
     const savePlanification = () => {
         const existingPlanification = getPlanificationForSession(selectedSession);
+        console.log("existingPlanification:", existingPlanification);
         if (existingPlanification) {
             const nonConflictingCourses = existingPlanification.coursChoisis.filter(existingCourse =>
-                !selectedCourses.some(newCourse => newCourse.courseId === existingCourse.courseId)
+                !selectedCourses.some(newCourse => newCourse.courseId + newCourse.groupeName === existingCourse.courseId + existingCourse.groupeName)
             );
+
+            console.log("nonConflictingCourses:", nonConflictingCourses);
 
             const selectedCoursesToAdd = selectedCourses.map(course => ({
                 id: course.id,
@@ -260,7 +269,7 @@ export default function Planification({session}) {
                 })),
                 estConfirme: true
             };
-            saveOnePlanification(updatedPlanification);
+            saveOnePlanification(planification);
         }
     }
     const getPrerequisitesErrorMessage = (resBody) => {
