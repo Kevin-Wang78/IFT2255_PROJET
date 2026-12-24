@@ -140,7 +140,7 @@ https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%
 ### Chercher un cours et voir son détail
 
 1. Ouvrir l'application.
-2. Téléverser le relevé de notes ou entrer manuellement les données.
+2. Entrer manuellement les données.
 3. Cliquer sur le bouton qui permet de planifier la session.
 4. Dans la barre de recherche, écrire le nom du cours en question.
 5. Cliquer sur le cours en question pour voir son détail.
@@ -148,12 +148,30 @@ https://app.diagrams.net/#G1JHlXp-XoDfERmy9m5pR05XVOv8RL_j1-#%7B%22pageId%22%3A%
 ### Ajouter un cours à une session
 
 1. Ouvrir l'application.
-2. Téléverser le relevé de notes ou entrer manuellement les données.
+2. Entrer manuellement les données.
 3. Cliquer sur le bouton qui permet de planifier la session.
-4. Sélectionner un cours.
-5. Vérifier les prérequis.
-6. Vérifier les horaires.
-7. Ajouter le cours.
+4. Sélectionner une session.
+5. Sélectionner un cours.
+6. Vérifier les prérequis.
+7. Vérifier les horaires.
+8. Ajouter le cours.
+
+### Retirer un cours à une session
+
+1. Ouvrir l'application.
+2. Entrer manuellement les données.
+3. Sélectionner une session.
+4. Voir les cours de cette session.
+6. Cliquer sur le bouton permettant de retirer le cours de cette session.
+
+### Évaluer la difficulté d'un cours avec commentaires
+
+1. Ouvrir l'application.
+2. Entrer manuellement les données.
+3. Cliquer sur le bouton qui permet d'évaluer les cours.
+4. Choisir une note entre 1 à 5 pour la difficulté du cours.
+5. Écrire un commentaire dans la boîte de texte.
+6. Cliquer sur le bouton permettant d'enregistrer l'évaluation.
    
 ---
 
