@@ -1,5 +1,5 @@
 
-import Button from "~/components/common/button.jsx";
+import Button from "~/components/common/Button.jsx";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faEye, faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import Popup from "~/components/common/Popup.jsx";

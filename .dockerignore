@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/target
+**/build
+**/.react-router
+data/*.db
+server/.env
